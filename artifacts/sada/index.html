@@ -1,306 +1,1450 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>صدى — نظام تحليل المشاعر والشكاوى</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-</head>
-<body>
-  <div class="app-layout">
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-logo">
-        <img src="/logo.png" alt="صدى" class="logo-img" />
-        <div class="logo-text">
-          <span class="logo-name">صدى</span>
-          <span class="logo-sub">منصة تحليل الشكاوى</span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>صدى — منصة تحليل المشاعر والشكاوى</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <!-- ===== LANDING PAGE ===== -->
+    <div id="page-landing" class="page active">
+      <nav class="land-nav">
+        <div class="land-nav-logo">
+          <img src="/logo.png" alt="صدى" class="land-logo-img" />
+          <span class="land-logo-name">صدى</span>
         </div>
-      </div>
-      <nav class="sidebar-nav">
-        <a class="nav-item active" data-screen="dashboard" href="#">
-          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
-          <span>لوحة التحكم</span>
-        </a>
-        <a class="nav-item" data-screen="analyze" href="#">
-          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg></span>
-          <span>تحليل شكوى</span>
-        </a>
-        <a class="nav-item" data-screen="inbox" href="#">
-          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
-          <span>سجل الشكاوى</span>
-          <span class="nav-badge">52</span>
-        </a>
-        <a class="nav-item" data-screen="reports" href="#">
-          <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
-          <span>التقارير</span>
-        </a>
+        <div class="land-nav-links">
+          <a href="#features" class="land-nav-link" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'});return false;"
+            >عن صدى</a
+          >
+          <a
+            href="#"
+            class="land-nav-link"
+            onclick="showPage('complaint', event)"
+            >تقديم شكوى</a
+          >
+          <a
+            href="#"
+            class="btn btn-primary land-nav-btn"
+            onclick="showPage('login', event)"
+            >دخول الموظفين</a
+          >
+        </div>
       </nav>
-      <div class="sidebar-footer">
-        <div class="sidebar-region">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>منطقة الحدود الشمالية</span>
-        </div>
-        <div class="sidebar-version">الإصدار 2.4.1</div>
-      </div>
-    </aside>
 
-    <div class="main-area">
-      <header class="app-header">
-        <div class="header-title" id="header-title">لوحة التحكم</div>
-        <div class="header-actions">
-          <div class="header-date" id="header-date"></div>
-          <div class="user-chip">
-            <div class="user-avatar">م.أ</div>
-            <div class="user-info">
-              <span class="user-name">محمد الأحمدي</span>
-              <span class="user-role">مدير البيانات</span>
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <!-- Dashboard -->
-      <main class="screen active" id="screen-dashboard">
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-icon kpi-total"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
-            <div class="kpi-content">
-              <div class="kpi-label">إجمالي الشكاوى هذا الشهر</div>
-              <div class="kpi-value">1,247</div>
-              <div class="kpi-delta positive">+12.3% عن الشهر الماضي</div>
-            </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-icon kpi-positive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg></div>
-            <div class="kpi-content">
-              <div class="kpi-label">مشاعر إيجابية</div>
-              <div class="kpi-value">42%</div>
-              <div class="kpi-delta positive">+5.1% تحسن ملحوظ</div>
-            </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-icon kpi-negative"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg></div>
-            <div class="kpi-content">
-              <div class="kpi-label">مشاعر سلبية</div>
-              <div class="kpi-value">31%</div>
-              <div class="kpi-delta down">-2.8% انخفاض إيجابي</div>
-            </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-icon kpi-time"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
-            <div class="kpi-content">
-              <div class="kpi-label">متوسط وقت الاستجابة</div>
-              <div class="kpi-value">2.3 <small>يوم</small></div>
-              <div class="kpi-delta positive">-0.4 يوم تحسن</div>
-            </div>
+      <section class="hero">
+        <div class="hero-content">
+          <div class="hero-badge">منصة حكومية ذكية</div>
+          <h1 class="hero-title">صدى</h1>
+          <p class="hero-sub">منصة ذكية لتحليل مشاعر المستفيدين والشكاوى</p>
+          <p class="hero-desc">
+            تساعد صدى الجهات الحكومية على فهم صوت المستفيدين، تحليل الشكاوى، رصد
+            الأنماط المتكررة، وتحديد الأولويات لدعم القرار وتحسين جودة الخدمات.
+          </p>
+          <div class="hero-btns">
+            <button class="btn btn-primary btn-lg" onclick="showPage('login')">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="18"
+                height="18"
+              >
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                <polyline points="10 17 15 12 10 7" />
+                <line x1="15" y1="12" x2="3" y2="12" />
+              </svg>
+              دخول الموظفين
+            </button>
+            <button
+              class="btn btn-outline btn-lg"
+              onclick="showPage('complaint')"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="18"
+                height="18"
+              >
+                <path
+                  d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"
+                />
+                <path
+                  d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+                />
+              </svg>
+              تقديم شكوى
+            </button>
           </div>
         </div>
+        <div class="hero-visual">
+          <div class="echo-rings">
+            <div class="echo-ring r1"></div>
+            <div class="echo-ring r2"></div>
+            <div class="echo-ring r3"></div>
+            <div class="echo-center">
+              <img
+                src="/logo.png"
+                alt="صدى"
+                width="52"
+                height="52"
+                style="
+                  border-radius: 12px;
+                  object-fit: contain;
+                  padding: 6px;
+                  background: rgba(255, 255, 255, 0.1);
+                "
+              />
+            </div>
+          </div>
+          <div class="floating-card fc1">
+            <div class="fc-label">مشاعر إيجابية</div>
+            <div class="fc-val fc-pos">42%</div>
+          </div>
+          <div class="floating-card fc2">
+            <div class="fc-label">الشكاوى هذا الشهر</div>
+            <div class="fc-val">1,247</div>
+          </div>
+          <div class="floating-card fc3">
+            <div class="fc-label">تنبيهات حرجة</div>
+            <div class="fc-val fc-neg">3</div>
+          </div>
+        </div>
+      </section>
 
-        <div class="charts-row">
-          <div class="card chart-card">
-            <div class="card-header">
-              <div class="card-title">اتجاه المشاعر — آخر 30 يوماً</div>
-              <div class="chart-legend">
-                <span class="legend-item"><span class="legend-dot pos"></span>إيجابية</span>
-                <span class="legend-item"><span class="legend-dot neu"></span>محايدة</span>
-                <span class="legend-item"><span class="legend-dot neg"></span>سلبية</span>
+      <section class="features" id="features">
+        <div class="features-inner">
+          <div class="features-head">
+            <h2>ما يمكن لصدى فعله</h2>
+            <p>منظومة متكاملة لتحليل بيانات المستفيدين ودعم القرار الحكومي</p>
+          </div>
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                  />
+                </svg>
               </div>
+              <h3>تحليل المشاعر</h3>
+              <p>
+                تصنيف تلقائي للشكاوى إلى إيجابية وسلبية ومحايدة باستخدام نماذج
+                ذكاء اصطناعي متخصصة باللغة العربية.
+              </p>
             </div>
-            <div class="chart-wrap"><canvas id="sentimentChart"></canvas></div>
-          </div>
-          <div class="card chart-card donut-card">
-            <div class="card-header">
-              <div class="card-title">توزيع الموضوعات</div>
-            </div>
-            <div class="chart-wrap donut-wrap"><canvas id="topicChart"></canvas></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div class="card-title">آخر الشكاوى</div>
-            <a class="view-all-link" data-screen="inbox" href="#">عرض الكل</a>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>رقم الشكوى</th>
-                  <th>مقتطف الشكوى</th>
-                  <th>المشاعر</th>
-                  <th>الموضوع</th>
-                  <th>التاريخ</th>
-                  <th>الحالة</th>
-                </tr>
-              </thead>
-              <tbody id="recentTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </main>
-
-      <!-- Analyze -->
-      <main class="screen" id="screen-analyze">
-        <div class="analyze-layout">
-          <div class="card">
-            <div class="card-header"><div class="card-title">إدخال نص الشكوى</div></div>
-            <div class="card-body">
-              <label class="field-label">نص الشكوى أو الرأي</label>
-              <textarea id="complaintTextarea" class="complaint-textarea" placeholder="اكتب نص الشكوى أو الاقتراح هنا بالتفصيل..."></textarea>
-              <div class="analyze-actions">
-                <button class="btn btn-primary" id="analyzeBtn">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                  تحليل الشكوى
-                </button>
-                <button class="btn btn-secondary" id="clearBtn">مسح</button>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                </svg>
               </div>
+              <h3>رصد الموضوعات المتكررة</h3>
+              <p>
+                استخراج المواضيع الأكثر تكراراً وتتبع تطورها عبر الزمن لدعم
+                الأولويات التشغيلية.
+              </p>
             </div>
-          </div>
-
-          <div class="card" id="analyzeResult" style="display:none">
-            <div class="card-header">
-              <div class="card-title">نتائج التحليل</div>
-              <div class="confidence-badge" id="resultConfidence"></div>
-            </div>
-            <div class="card-body">
-              <div class="result-grid">
-                <div class="result-block">
-                  <div class="result-label">المشاعر المكتشفة</div>
-                  <div id="resultSentiment"></div>
-                </div>
-                <div class="result-block">
-                  <div class="result-label">الموضوع الرئيسي</div>
-                  <div class="result-value" id="resultTopic"></div>
-                </div>
-                <div class="result-block">
-                  <div class="result-label">مستوى الأولوية</div>
-                  <div id="resultPriority"></div>
-                </div>
-                <div class="result-block">
-                  <div class="result-label">الكلمات المفتاحية</div>
-                  <div class="keywords-list" id="resultKeywords"></div>
-                </div>
+            <div class="feature-card">
+              <div class="feature-icon">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M18 20V10M12 20V4M6 20v-6" />
+                </svg>
               </div>
-              <div class="result-template-section">
-                <div class="result-label">قالب الرد المقترح</div>
-                <div class="response-template" id="resultTemplate"></div>
-              </div>
+              <h3>تقارير وتنبيهات للإدارة</h3>
+              <p>
+                لوحة تحكم تنفيذية مع تنبيهات فورية عند ارتفاع الشكاوى الحرجة
+                وتقارير قابلة للتصدير.
+              </p>
             </div>
           </div>
         </div>
-      </main>
+      </section>
 
-      <!-- Inbox -->
-      <main class="screen" id="screen-inbox">
-        <div class="card">
-          <div class="filters-bar">
-            <input type="text" class="filter-input" id="searchInput" placeholder="بحث في الشكاوى...">
-            <select class="filter-select" id="filterSentiment">
-              <option value="">كل المشاعر</option>
-              <option value="positive">إيجابية</option>
-              <option value="neutral">محايدة</option>
-              <option value="negative">سلبية</option>
-            </select>
-            <select class="filter-select" id="filterTopic">
-              <option value="">كل الموضوعات</option>
-              <option value="نظافة بلدية">نظافة بلدية</option>
-              <option value="إنارة الشوارع">إنارة الشوارع</option>
-              <option value="حالة الطرق">حالة الطرق</option>
-              <option value="الحدائق والمنتزهات">الحدائق والمنتزهات</option>
-              <option value="خدمات إلكترونية">خدمات إلكترونية</option>
-              <option value="رخص البناء">رخص البناء</option>
-              <option value="إدارة النفايات">إدارة النفايات</option>
-            </select>
-            <select class="filter-select" id="filterStatus">
-              <option value="">كل الحالات</option>
-              <option value="مفتوحة">مفتوحة</option>
-              <option value="قيد المعالجة">قيد المعالجة</option>
-              <option value="مغلقة">مغلقة</option>
-            </select>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table clickable-rows">
-              <thead>
-                <tr>
-                  <th>رقم الشكوى</th>
-                  <th>الشكوى</th>
-                  <th>المشاعر</th>
-                  <th>الموضوع</th>
-                  <th>الحي</th>
-                  <th>التاريخ</th>
-                  <th>الحالة</th>
-                </tr>
-              </thead>
-              <tbody id="inboxTableBody"></tbody>
-            </table>
-          </div>
-          <div class="pagination-bar" id="pagination"></div>
-        </div>
-      </main>
-
-      <!-- Reports -->
-      <main class="screen" id="screen-reports">
-        <div class="reports-grid">
-          <div class="card reports-chart-card">
-            <div class="card-header">
-              <div class="card-title">المقارنة الشهرية للشكاوى</div>
-            </div>
-            <div class="chart-wrap"><canvas id="monthlyChart"></canvas></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header"><div class="card-title">أبرز الموضوعات هذا الشهر</div></div>
-            <div class="card-body topics-list" id="topicsList"></div>
-          </div>
-
-          <div class="card heatmap-card">
-            <div class="card-header">
-              <div class="card-title">توزيع الشكاوى حسب الحي</div>
-              <div class="heatmap-legend">
-                <span class="hm-swatch lv1"></span><span>منخفض</span>
-                <span class="hm-swatch lv3"></span><span>متوسط</span>
-                <span class="hm-swatch lv5"></span><span>مرتفع</span>
-              </div>
-            </div>
-            <div class="heatmap-grid" id="heatmapGrid"></div>
-          </div>
-
-          <div class="card">
-            <div class="card-header"><div class="card-title">تصدير التقارير</div></div>
-            <div class="card-body export-actions">
-              <button class="btn btn-export" onclick="showToast('جاري تصدير التقرير بصيغة PDF...')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-                تصدير PDF
-              </button>
-              <button class="btn btn-export-excel" onclick="showToast('جاري تصدير البيانات بصيغة Excel...')">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
-                تصدير Excel
-              </button>
-            </div>
-          </div>
-        </div>
-      </main>
+      <footer class="land-footer">
+        <span>© 2026 منصة صدى — نظام تجريبي</span>
+        <span>منطقة الحدود الشمالية ونجران</span>
+      </footer>
     </div>
-  </div>
 
-  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
-    <div class="modal">
-      <div class="modal-header">
-        <div class="modal-title" id="modalTitle"></div>
-        <button class="modal-close" onclick="closeModalDirect()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    <!-- ===== LOGIN PAGE ===== -->
+    <div id="page-login" class="page">
+      <div class="auth-wrap">
+        <button class="back-btn" onclick="showPage('landing')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            width="18"
+            height="18"
+          >
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          العودة للرئيسية
         </button>
+        <div class="auth-card">
+          <div class="auth-logo">
+            <img
+              src="/logo.png"
+              alt="صدى"
+              width="54"
+              height="54"
+              style="
+                border-radius: 14px;
+                object-fit: contain;
+                padding: 6px;
+                background: #ebf8f5;
+              "
+            />
+            <span class="auth-logo-name">صدى</span>
+          </div>
+          <h2 class="auth-title">دخول الموظفين</h2>
+          <p class="auth-sub">لوحة تحليلات الشكاوى الحكومية</p>
+
+          <div class="demo-creds">
+            <div class="demo-creds-title">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="16"
+                height="16"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              بيانات الدخول التجريبية
+            </div>
+            <div class="demo-creds-row">
+              <span>اسم المستخدم</span><code>admin@sada.gov.sa</code>
+            </div>
+            <div class="demo-creds-row">
+              <span>كلمة المرور</span><code>Sada@123</code>
+            </div>
+          </div>
+
+          <form id="loginForm" onsubmit="doLogin(event)" novalidate>
+            <div class="field-group">
+              <label class="field-label">اسم المستخدم</label>
+              <input
+                type="email"
+                id="loginEmail"
+                class="field-input"
+                placeholder="admin@sada.gov.sa"
+                autocomplete="username"
+              />
+            </div>
+            <div class="field-group">
+              <label class="field-label">كلمة المرور</label>
+              <input
+                type="password"
+                id="loginPass"
+                class="field-input"
+                placeholder="••••••••"
+                autocomplete="current-password"
+              />
+            </div>
+            <div class="login-error" id="loginError"></div>
+            <button type="submit" class="btn btn-primary btn-full">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="17"
+                height="17"
+              >
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                <polyline points="10 17 15 12 10 7" />
+                <line x1="15" y1="12" x2="3" y2="12" />
+              </svg>
+              دخول لوحة التحليلات
+            </button>
+          </form>
+          <p class="auth-note">
+            هذه نسخة تجريبية. الرجاء استخدام بيانات الدخول الافتراضية أعلاه.
+          </p>
+        </div>
       </div>
-      <div class="modal-body" id="modalBody"></div>
     </div>
-  </div>
 
-  <div class="toast" id="toast"></div>
+    <!-- ===== PUBLIC COMPLAINT PAGE ===== -->
+    <div id="page-complaint" class="page">
+      <div class="pub-wrap">
+        <button class="back-btn" onclick="showPage('landing')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            width="18"
+            height="18"
+          >
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+          العودة للرئيسية
+        </button>
+        <div class="pub-card">
+          <div class="pub-header">
+            <img
+              src="/logo.png"
+              alt="صدى"
+              width="42"
+              height="42"
+              style="
+                border-radius: 10px;
+                object-fit: contain;
+                padding: 4px;
+                background: #ebf8f5;
+              "
+            />
+            <div>
+              <div class="pub-title">تقديم شكوى</div>
+              <div class="pub-sub">منصة صدى — النموذج العام للمستفيدين</div>
+            </div>
+          </div>
 
-  <script src="/app.js"></script>
-</body>
+          <div id="complaintFormWrap">
+            <form
+              id="pubComplaintForm"
+              onsubmit="submitComplaint(event)"
+              novalidate
+            >
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label"
+                    >الاسم الكامل <span class="optional">اختياري</span></label
+                  >
+                  <input
+                    type="text"
+                    class="field-input"
+                    id="pubName"
+                    placeholder="مثال: محمد العمري"
+                  />
+                </div>
+                <div class="field-group">
+                  <label class="field-label"
+                    >رقم الجوال <span class="optional">اختياري</span></label
+                  >
+                  <input
+                    type="tel"
+                    class="field-input"
+                    id="pubPhone"
+                    placeholder="05xxxxxxxx"
+                  />
+                </div>
+                <div class="field-group">
+                  <label class="field-label"
+                    >المدينة / الحي <span class="required">*</span></label
+                  >
+                  <select class="field-input" id="pubDistrict">
+                    <option value="">اختر الحي</option>
+                    <option>حي الروضة</option>
+                    <option>حي الأمير سلطان</option>
+                    <option>حي الجامعة</option>
+                    <option>حي الفيصلية</option>
+                    <option>حي النخيل</option>
+                    <option>حي اليرموك</option>
+                    <option>حي النزهة</option>
+                    <option>حي السلام</option>
+                    <option>أخرى</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label"
+                    >نوع الشكوى <span class="required">*</span></label
+                  >
+                  <select class="field-input" id="pubTopic">
+                    <option value="">اختر النوع</option>
+                    <option>نظافة بلدية</option>
+                    <option>إنارة الشوارع</option>
+                    <option>الطرق والحفريات</option>
+                    <option>الحدائق والمنتزهات</option>
+                    <option>خدمات إلكترونية</option>
+                    <option>رخص البناء</option>
+                    <option>إدارة النفايات</option>
+                    <option>أخرى</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-group" style="margin-top: 4px">
+                <label class="field-label"
+                  >نص الشكوى <span class="required">*</span></label
+                >
+                <textarea
+                  class="field-input complaint-textarea"
+                  id="pubText"
+                  placeholder="اكتب شكواك أو اقتراحك بالتفصيل هنا..."
+                  rows="5"
+                ></textarea>
+              </div>
+              <div class="field-group">
+                <label class="field-label"
+                  >مرفق <span class="optional">اختياري</span></label
+                >
+                <div
+                  class="upload-zone"
+                  onclick="document.getElementById('pubFile').click()"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    width="28"
+                    height="28"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                  <span>اسحب الملف هنا أو انقر للرفع</span>
+                  <small>PDF, JPG, PNG — بحد أقصى 5 ميغابايت</small>
+                  <input
+                    type="file"
+                    id="pubFile"
+                    style="display: none"
+                    accept=".pdf,.jpg,.jpeg,.png"
+                  />
+                </div>
+              </div>
+              <div class="field-group checkbox-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="pubAck" />
+                  <span class="checkbox-custom"></span>
+                  <span
+                    >أقر بصحة المعلومات المدخلة وأن البلاغ يعبر عن تجربة
+                    حقيقية.</span
+                  >
+                </label>
+              </div>
+              <div class="pub-error" id="pubError"></div>
+              <button type="submit" class="btn btn-primary btn-full">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  width="17"
+                  height="17"
+                >
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+                إرسال الشكوى
+              </button>
+            </form>
+            <p class="pub-note">
+              في النسخة الإنتاجية يمكن ربط التحقق بخدمات نفاذ أو رمز تحقق عبر
+              الجوال.
+            </p>
+          </div>
+
+          <div id="complaintSuccess" style="display: none" class="success-card">
+            <div class="success-icon">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                width="36"
+                height="36"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h3>تم استلام الشكوى بنجاح</h3>
+            <div class="success-ref" id="successRef"></div>
+            <p>سيتم تحليل الشكوى ضمن بيانات النظام التجريبية.</p>
+            <button class="btn btn-primary" onclick="resetComplaint()">
+              تقديم شكوى أخرى
+            </button>
+            <button
+              class="btn btn-secondary"
+              style="margin-top: 8px"
+              onclick="showPage('landing')"
+            >
+              العودة للرئيسية
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ADMIN APP ===== -->
+    <div id="page-admin" class="page">
+      <div class="app-layout">
+        <aside class="sidebar">
+          <div class="sidebar-logo">
+            <img src="/logo.png" alt="صدى" class="logo-img" />
+            <div class="logo-text">
+              <span class="logo-name">صدى</span>
+              <span class="logo-sub">لوحة التحليلات</span>
+            </div>
+          </div>
+          <nav class="sidebar-nav">
+            <a class="nav-item active" data-screen="dashboard" href="#">
+              <span class="nav-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" /></svg
+              ></span>
+              <span>لوحة التحكم</span>
+            </a>
+            <a class="nav-item" data-screen="import" href="#">
+              <span class="nav-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" /></svg
+              ></span>
+              <span>استيراد الشكاوى</span>
+            </a>
+            <a class="nav-item" data-screen="analyze" href="#">
+              <span class="nav-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" /></svg
+              ></span>
+              <span>تحليل المشاعر</span>
+            </a>
+            <a class="nav-item" data-screen="trends" href="#">
+              <span class="nav-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" /></svg
+              ></span>
+              <span>الاتجاهات الزمنية</span>
+            </a>
+            <a class="nav-item" data-screen="topics" href="#">
+              <span class="nav-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+                  /></svg
+              ></span>
+              <span>الموضوعات المتكررة</span>
+            </a>
+            <a class="nav-item" data-screen="alerts" href="#">
+              <span class="nav-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg
+              ></span>
+              <span>التنبيهات</span>
+              <span class="nav-badge">3</span>
+            </a>
+            <a class="nav-item" data-screen="report" href="#">
+              <span class="nav-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                  />
+                  <polyline points="14 2 14 8 20 8" /></svg
+              ></span>
+              <span>تقرير الإدارة</span>
+            </a>
+            <a class="nav-item" data-screen="inbox" href="#">
+              <span class="nav-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                  />
+                  <polyline points="22,6 12,13 2,6" /></svg
+              ></span>
+              <span>سجل الشكاوى</span>
+              <span class="nav-badge">52</span>
+            </a>
+            <a
+              class="nav-item"
+              data-screen="detail"
+              href="#"
+              id="navDetail"
+              style="display: none"
+            >
+              <span class="nav-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="8" x2="12" y2="12" />
+                  <line x1="12" y1="16" x2="12.01" y2="16" /></svg
+              ></span>
+              <span>تفاصيل شكوى</span>
+            </a>
+            <a class="nav-item" data-screen="permissions" href="#">
+              <span class="nav-icon"
+                ><svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg
+              ></span>
+              <span>الصلاحيات والتصفية</span>
+            </a>
+          </nav>
+          <div class="sidebar-footer">
+            <div class="sidebar-user">
+              <div class="sf-avatar">م.أ</div>
+              <div class="sf-info">
+                <span>محمد الأحمدي</span>
+                <span class="sf-role">مدير النظام</span>
+              </div>
+            </div>
+            <button class="logout-btn" onclick="showPage('landing')">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                width="15"
+                height="15"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+              تسجيل الخروج
+            </button>
+          </div>
+        </aside>
+
+        <div class="main-area">
+          <header class="app-header">
+            <div class="header-title" id="header-title">لوحة التحكم</div>
+            <div class="header-actions">
+              <div class="header-date" id="header-date"></div>
+              <div class="user-chip">
+                <div class="user-avatar">م.أ</div>
+                <div class="user-info">
+                  <span class="user-name">محمد الأحمدي</span>
+                  <span class="user-role">مدير البيانات</span>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Dashboard -->
+          <main class="screen active" id="screen-dashboard">
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-icon kpi-total">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"
+                    />
+                    <polyline points="22,6 12,13 2,6" />
+                  </svg>
+                </div>
+                <div class="kpi-content">
+                  <div class="kpi-label">إجمالي الشكاوى هذا الشهر</div>
+                  <div class="kpi-value">1,247</div>
+                  <div class="kpi-delta positive">+12.3% عن الشهر الماضي</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon kpi-positive">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"
+                    />
+                    <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
+                  </svg>
+                </div>
+                <div class="kpi-content">
+                  <div class="kpi-label">مشاعر إيجابية</div>
+                  <div class="kpi-value">42%</div>
+                  <div class="kpi-delta positive">+5.1% تحسن ملحوظ</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon kpi-negative">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"
+                    />
+                    <path
+                      d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"
+                    />
+                  </svg>
+                </div>
+                <div class="kpi-content">
+                  <div class="kpi-label">مشاعر سلبية</div>
+                  <div class="kpi-value">31%</div>
+                  <div class="kpi-delta down">-2.8% انخفاض إيجابي</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon kpi-critical">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+                    />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </div>
+                <div class="kpi-content">
+                  <div class="kpi-label">الشكاوى الحرجة</div>
+                  <div class="kpi-value">38</div>
+                  <div class="kpi-delta down">+6 هذا الأسبوع</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon kpi-time">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <polyline points="12 6 12 12 16 14" />
+                  </svg>
+                </div>
+                <div class="kpi-content">
+                  <div class="kpi-label">متوسط وقت الاستجابة</div>
+                  <div class="kpi-value">2.3 <small>يوم</small></div>
+                  <div class="kpi-delta positive">-0.4 يوم تحسن</div>
+                </div>
+              </div>
+            </div>
+            <div class="charts-row">
+              <div class="card chart-card">
+                <div class="card-header">
+                  <div class="card-title">اتجاه المشاعر — آخر 30 يوماً</div>
+                  <div class="chart-legend">
+                    <span class="legend-item"
+                      ><span class="legend-dot pos"></span>إيجابية</span
+                    >
+                    <span class="legend-item"
+                      ><span class="legend-dot neu"></span>محايدة</span
+                    >
+                    <span class="legend-item"
+                      ><span class="legend-dot neg"></span>سلبية</span
+                    >
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="sentimentChart"></canvas>
+                </div>
+              </div>
+              <div class="card chart-card donut-card">
+                <div class="card-header">
+                  <div class="card-title">توزيع المشاعر</div>
+                </div>
+                <div class="chart-wrap donut-wrap">
+                  <canvas id="topicChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">آخر الشكاوى</div>
+                <a class="view-all-link" data-screen="inbox" href="#"
+                  >عرض الكل</a
+                >
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>رقم الشكوى</th>
+                      <th>مقتطف الشكوى</th>
+                      <th>المشاعر</th>
+                      <th>الموضوع</th>
+                      <th>التاريخ</th>
+                      <th>الحالة</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </main>
+
+          <!-- Import -->
+          <main class="screen" id="screen-import">
+            <div class="import-layout">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">رفع ملف البيانات</div>
+                </div>
+                <div class="card-body">
+                  <div
+                    class="upload-zone large-upload"
+                    onclick="simulateImport()"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.5"
+                      width="48"
+                      height="48"
+                      style="color: var(--green); opacity: 0.7"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    <span>اسحب ملف CSV أو Excel أو JSON هنا</span>
+                    <small>أو انقر لاختيار الملف</small>
+                  </div>
+                  <div
+                    style="
+                      text-align: center;
+                      margin: 16px 0;
+                      color: var(--text-muted);
+                      font-size: 0.85rem;
+                    "
+                  >
+                    — أو —
+                  </div>
+                  <button
+                    class="btn btn-primary"
+                    style="width: 100%"
+                    onclick="simulateImport()"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      width="17"
+                      height="17"
+                    >
+                      <path d="M12 2a10 10 0 1 0 10 10" />
+                      <path d="M22 2L11 13" />
+                      <path d="M15 2h7v7" />
+                    </svg>
+                    تحميل بيانات تجريبية
+                  </button>
+                </div>
+              </div>
+              <div class="card" id="importResult" style="display: none">
+                <div class="card-header">
+                  <div class="card-title">ملخص الاستيراد</div>
+                  <span class="badge positive">مكتمل</span>
+                </div>
+                <div class="card-body">
+                  <div class="import-stats">
+                    <div class="import-stat">
+                      <span class="is-val">52</span
+                      ><span class="is-label">إجمالي السجلات</span>
+                    </div>
+                    <div class="import-stat">
+                      <span class="is-val pos">49</span
+                      ><span class="is-label">سجلات صالحة</span>
+                    </div>
+                    <div class="import-stat">
+                      <span class="is-val neg">3</span
+                      ><span class="is-label">سجلات مستبعدة</span>
+                    </div>
+                  </div>
+                  <div class="table-wrap" style="margin-top: 16px">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th>رقم الشكوى</th>
+                          <th>مقتطف</th>
+                          <th>الموضوع</th>
+                          <th>التاريخ</th>
+                        </tr>
+                      </thead>
+                      <tbody id="importTableBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+
+          <!-- Analyze -->
+          <main class="screen" id="screen-analyze">
+            <div class="analyze-layout">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">اختر شكوى أو أدخل نصاً</div>
+                </div>
+                <div class="card-body">
+                  <div class="field-group">
+                    <label class="field-label">اختر من السجل</label>
+                    <select
+                      class="field-input"
+                      id="analyzeSelect"
+                      onchange="fillFromSelect()"
+                    >
+                      <option value="">— اختر شكوى من البيانات —</option>
+                    </select>
+                  </div>
+                  <div
+                    style="
+                      text-align: center;
+                      color: var(--text-muted);
+                      font-size: 0.82rem;
+                      margin: 8px 0;
+                    "
+                  >
+                    — أو أدخل نصاً مباشرة —
+                  </div>
+                  <label class="field-label">نص الشكوى</label>
+                  <textarea
+                    id="complaintTextarea"
+                    class="complaint-textarea"
+                    placeholder="اكتب نص الشكوى هنا..."
+                  ></textarea>
+                  <div class="analyze-actions">
+                    <button class="btn btn-primary" id="analyzeBtn">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        width="17"
+                        height="17"
+                      >
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="M21 21l-4.35-4.35" />
+                      </svg>
+                      تحليل المشاعر
+                    </button>
+                    <button class="btn btn-secondary" id="clearBtn">مسح</button>
+                  </div>
+                </div>
+              </div>
+              <div class="card" id="analyzeResult" style="display: none">
+                <div class="card-header">
+                  <div class="card-title">نتائج التحليل</div>
+                  <div class="confidence-badge" id="resultConfidence"></div>
+                </div>
+                <div class="card-body">
+                  <div class="result-grid">
+                    <div class="result-block">
+                      <div class="result-label">المشاعر المكتشفة</div>
+                      <div id="resultSentiment"></div>
+                    </div>
+                    <div class="result-block">
+                      <div class="result-label">الموضوع الرئيسي</div>
+                      <div class="result-value" id="resultTopic"></div>
+                    </div>
+                    <div class="result-block">
+                      <div class="result-label">مستوى الأولوية</div>
+                      <div id="resultPriority"></div>
+                    </div>
+                    <div class="result-block">
+                      <div class="result-label">الكلمات المفتاحية</div>
+                      <div class="keywords-list" id="resultKeywords"></div>
+                    </div>
+                  </div>
+                  <div class="result-template-section">
+                    <div class="result-label">التوصية المقترحة</div>
+                    <div class="response-template" id="resultTemplate"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+
+          <!-- Trends -->
+          <main class="screen" id="screen-trends">
+            <div class="trends-filters">
+              <button
+                class="filter-chip active"
+                onclick="setTrendFilter(this,'7')"
+              >
+                آخر 7 أيام
+              </button>
+              <button class="filter-chip" onclick="setTrendFilter(this,'30')">
+                آخر 30 يوم
+              </button>
+              <button class="filter-chip" onclick="setTrendFilter(this,'90')">
+                آخر 90 يوم
+              </button>
+            </div>
+            <div class="trends-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">اتجاه المشاعر الزمني</div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="trendsLineChart"></canvas>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">حجم الشكاوى الأسبوعية</div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="trendsBarChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </main>
+
+          <!-- Topics -->
+          <main class="screen" id="screen-topics">
+            <div class="topics-layout">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">الموضوعات الأكثر تكراراً</div>
+                </div>
+                <div class="card-body" id="topicsMainList"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">الموضوعات المتصاعدة</div>
+                  <span class="badge negative">تحتاج متابعة</span>
+                </div>
+                <div class="card-body" id="topicsRisingList"></div>
+              </div>
+              <div class="card topics-chart-card">
+                <div class="card-header">
+                  <div class="card-title">توزيع الموضوعات</div>
+                </div>
+                <div class="chart-wrap donut-wrap">
+                  <canvas id="topicsDonutChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </main>
+
+          <!-- Alerts -->
+          <main class="screen" id="screen-alerts">
+            <div class="alerts-layout">
+              <div class="alerts-header-bar">
+                <div class="alerts-count">
+                  <span class="alert-dot critical"></span>3 تنبيهات نشطة
+                </div>
+              </div>
+              <div class="alerts-list" id="alertsList"></div>
+            </div>
+          </main>
+
+          <!-- Management Report -->
+          <main class="screen" id="screen-report">
+            <div class="report-layout">
+              <div class="card executive-card">
+                <div class="card-header">
+                  <div class="card-title">الملخص التنفيذي — مايو 2026</div>
+                  <div class="report-actions">
+                    <button
+                      class="btn btn-export"
+                      onclick="showToast('جاري تصدير التقرير بصيغة PDF...')"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        width="16"
+                        height="16"
+                      >
+                        <path
+                          d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                        />
+                        <polyline points="14 2 14 8 20 8" />
+                      </svg>
+                      PDF
+                    </button>
+                    <button
+                      class="btn btn-export-excel"
+                      onclick="showToast('جاري تصدير البيانات بصيغة Excel...')"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        width="16"
+                        height="16"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <path d="M3 9h18M3 15h18M9 3v18" />
+                      </svg>
+                      Excel
+                    </button>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <p class="exec-summary">
+                    خلال هذا الشهر تم تحليل <strong>1,247</strong> شكوى وارد من
+                    المستفيدين في منطقة الحدود الشمالية ونجران. بلغت نسبة
+                    المشاعر الإيجابية <strong>42%</strong> مقارنةً بـ 37% الشهر
+                    الماضي، في حين انخفضت الشكاوى السلبية من 34% إلى
+                    <strong>31%</strong>. يُشير هذا إلى تحسن ملموس في مستوى رضا
+                    المستفيدين.
+                  </p>
+                </div>
+              </div>
+              <div class="report-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">أبرز 3 مشكلات</div>
+                  </div>
+                  <div class="card-body">
+                    <div class="report-issue">
+                      <span class="issue-num">01</span>
+                      <div>
+                        <strong>حالة الطرق والحفريات</strong>
+                        <p>245 شكوى — ازدياد بنسبة 18% مقارنة بالشهر الماضي</p>
+                      </div>
+                    </div>
+                    <div class="report-issue">
+                      <span class="issue-num">02</span>
+                      <div>
+                        <strong>إنارة الشوارع</strong>
+                        <p>198 شكوى — ارتفاع ملحوظ في حي الأمير سلطان</p>
+                      </div>
+                    </div>
+                    <div class="report-issue">
+                      <span class="issue-num">03</span>
+                      <div>
+                        <strong>نظافة بلدية</strong>
+                        <p>187 شكوى — تركز في أحياء الروضة والفيصلية</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-title">الإجراءات الموصى بها</div>
+                  </div>
+                  <div class="card-body">
+                    <div class="report-action">
+                      <div class="ra-priority high">عاجل</div>
+                      <p>
+                        تشكيل فريق طوارئ لإصلاح الطرق في المناطق ذات الشكاوى
+                        العالية
+                      </p>
+                    </div>
+                    <div class="report-action">
+                      <div class="ra-priority medium">متوسط</div>
+                      <p>جدولة صيانة شاملة لأعمدة الإنارة في حي الأمير سلطان</p>
+                    </div>
+                    <div class="report-action">
+                      <div class="ra-priority low">عادي</div>
+                      <p>تعزيز جدول مرور شاحنات النظافة في الأحياء المتأثرة</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+
+          <!-- Inbox -->
+          <main class="screen" id="screen-inbox">
+            <div class="card">
+              <div class="filters-bar">
+                <input
+                  type="text"
+                  class="filter-input"
+                  id="searchInput"
+                  placeholder="بحث في الشكاوى..."
+                />
+                <select class="filter-select" id="filterSentiment">
+                  <option value="">كل المشاعر</option>
+                  <option value="positive">إيجابية</option>
+                  <option value="neutral">محايدة</option>
+                  <option value="negative">سلبية</option>
+                </select>
+                <select class="filter-select" id="filterTopic">
+                  <option value="">كل الموضوعات</option>
+                  <option value="نظافة بلدية">نظافة بلدية</option>
+                  <option value="إنارة الشوارع">إنارة الشوارع</option>
+                  <option value="حالة الطرق">حالة الطرق</option>
+                  <option value="الحدائق والمنتزهات">الحدائق والمنتزهات</option>
+                  <option value="خدمات إلكترونية">خدمات إلكترونية</option>
+                  <option value="رخص البناء">رخص البناء</option>
+                  <option value="إدارة النفايات">إدارة النفايات</option>
+                </select>
+                <select class="filter-select" id="filterPriority">
+                  <option value="">كل الأولويات</option>
+                  <option value="high">عالية</option>
+                  <option value="medium">متوسطة</option>
+                  <option value="low">منخفضة</option>
+                </select>
+                <select class="filter-select" id="filterStatus">
+                  <option value="">كل الحالات</option>
+                  <option value="مفتوحة">مفتوحة</option>
+                  <option value="قيد المعالجة">قيد المعالجة</option>
+                  <option value="مغلقة">مغلقة</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table clickable-rows">
+                  <thead>
+                    <tr>
+                      <th>رقم الشكوى</th>
+                      <th>الشكوى</th>
+                      <th>المشاعر</th>
+                      <th>الموضوع</th>
+                      <th>الحي</th>
+                      <th>الأولوية</th>
+                      <th>التاريخ</th>
+                      <th>الحالة</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inboxTableBody"></tbody>
+                </table>
+              </div>
+              <div class="pagination-bar" id="pagination"></div>
+            </div>
+          </main>
+
+          <!-- Complaint Detail -->
+          <main class="screen" id="screen-detail">
+            <div class="detail-layout" id="detailContent"></div>
+          </main>
+
+          <!-- Permissions -->
+          <main class="screen" id="screen-permissions">
+            <div class="perms-layout">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">الأدوار والصلاحيات</div>
+                </div>
+                <div class="card-body perms-roles">
+                  <div class="role-card">
+                    <div class="role-icon admin-icon">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        width="22"
+                        height="22"
+                      >
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                      </svg>
+                    </div>
+                    <div class="role-name">مدير النظام</div>
+                    <ul class="role-perms">
+                      <li>الوصول الكامل لجميع الشاشات</li>
+                      <li>إدارة الصلاحيات والمستخدمين</li>
+                      <li>تصدير التقارير وإعداداتها</li>
+                      <li>استيراد وحذف البيانات</li>
+                    </ul>
+                  </div>
+                  <div class="role-card">
+                    <div class="role-icon analyst-icon">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        width="22"
+                        height="22"
+                      >
+                        <line x1="18" y1="20" x2="18" y2="10" />
+                        <line x1="12" y1="20" x2="12" y2="4" />
+                        <line x1="6" y1="20" x2="6" y2="14" />
+                      </svg>
+                    </div>
+                    <div class="role-name">محلل بيانات</div>
+                    <ul class="role-perms">
+                      <li>عرض لوحة التحكم والتحليلات</li>
+                      <li>تحليل الشكاوى والمشاعر</li>
+                      <li>عرض الاتجاهات والموضوعات</li>
+                      <li>لا يملك صلاحية الحذف أو إدارة المستخدمين</li>
+                    </ul>
+                  </div>
+                  <div class="role-card">
+                    <div class="role-icon supervisor-icon">
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        width="22"
+                        height="22"
+                      >
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <polyline points="22 4 12 14.01 9 11.01" />
+                      </svg>
+                    </div>
+                    <div class="role-name">مشرف جودة</div>
+                    <ul class="role-perms">
+                      <li>مراجعة سجل الشكاوى</li>
+                      <li>متابعة التنبيهات والأولويات</li>
+                      <li>قراءة تقارير الإدارة</li>
+                      <li>لا يملك صلاحية الاستيراد أو التحليل</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">إعدادات التصفية الافتراضية</div>
+                </div>
+                <div class="card-body perms-filters">
+                  <div class="pf-group">
+                    <div class="pf-label">حسب الفترة الزمنية</div>
+                    <div class="pf-chips">
+                      <button class="pf-chip active">آخر 30 يوم</button
+                      ><button class="pf-chip">آخر 90 يوم</button
+                      ><button class="pf-chip">السنة الحالية</button>
+                    </div>
+                  </div>
+                  <div class="pf-group">
+                    <div class="pf-label">حسب الجهة</div>
+                    <div class="pf-chips">
+                      <button class="pf-chip active">الجميع</button
+                      ><button class="pf-chip">بلدية الحدود الشمالية</button
+                      ><button class="pf-chip">بلدية نجران</button>
+                    </div>
+                  </div>
+                  <div class="pf-group">
+                    <div class="pf-label">حسب الموضوع</div>
+                    <div class="pf-chips">
+                      <button class="pf-chip active">الجميع</button
+                      ><button class="pf-chip">نظافة بلدية</button
+                      ><button class="pf-chip">إنارة الشوارع</button
+                      ><button class="pf-chip">حالة الطرق</button>
+                    </div>
+                  </div>
+                  <div class="pf-group">
+                    <div class="pf-label">حسب المشاعر</div>
+                    <div class="pf-chips">
+                      <button class="pf-chip active">الجميع</button
+                      ><button class="pf-chip">إيجابية</button
+                      ><button class="pf-chip">سلبية</button
+                      ><button class="pf-chip">محايدة</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+        <!-- end main-area -->
+      </div>
+      <!-- end app-layout -->
+    </div>
+    <!-- end page-admin -->
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+      <div class="modal">
+        <div class="modal-header">
+          <div class="modal-title" id="modalTitle"></div>
+          <button class="modal-close" onclick="closeModalDirect()">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              width="18"
+              height="18"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body" id="modalBody"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="/app.js"></script>
+  </body>
 </html>
