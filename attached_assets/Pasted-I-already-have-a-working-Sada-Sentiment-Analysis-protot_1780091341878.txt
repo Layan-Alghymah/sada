@@ -1,0 +1,324 @@
+I already have a working Sada Sentiment Analysis prototype. Do NOT rebuild from scratch. Modify and extend the existing project while preserving the current brand identity, colors, sidebar style, RTL Arabic layout, and existing dashboard/analysis screens.
+
+Project name: صدى
+Purpose: A Saudi government-style prototype for sentiment and complaints analysis.
+
+IMPORTANT BRAND RULES:
+- Arabic-only UI.
+- Full RTL layout.
+- Use existing Sada logo.
+- Keep brand colors:
+  - Brunswick Green: #004D40
+  - Obsidian Black: #1A202C
+  - Marigold Yellow: #ECC94B
+  - White: #FFFFFF
+- Fonts: Tajawal and IBM Plex Sans Arabic.
+- Professional, minimal, official, government-grade interface.
+- No playful design, no neon, no unnecessary gradients, no glassmorphism.
+
+CURRENT ISSUE:
+The current system has useful admin screens, but it is missing a proper landing page and a complete admin flow based on the official requirements.
+
+I want you to add and adjust the system into this structure:
+
+==================================================
+1) LANDING PAGE
+==================================================
+
+Add a new first screen before the dashboard.
+
+The landing page should look like a polished Saudi government digital platform entry page, inspired by official portals but with Sada identity.
+
+Landing page sections:
+- Top navigation:
+  - Sada logo
+  - “عن صدى”
+  - “تقديم شكوى”
+  - “دخول الموظفين”
+- Hero section:
+  - Large title: “صدى”
+  - Subtitle: “منصة ذكية لتحليل مشاعر المستفيدين والشكاوى”
+  - Short description:
+    “تساعد صدى الجهات الحكومية على فهم صوت المستفيدين، تحليل الشكاوى، رصد الأنماط المتكررة، وتحديد الأولويات لدعم القرار وتحسين جودة الخدمات.”
+  - Two buttons:
+    1. “دخول الموظفين”
+    2. “تقديم شكوى”
+- Large visual area:
+  - Use an abstract illustration inspired by echo waves, dashboards, analytics cards, complaint signals, and data resonance.
+  - Do not use external paid images.
+  - Use CSS shapes/cards if needed.
+- Add a small section with 3 feature cards:
+  1. تحليل المشاعر
+  2. رصد الموضوعات المتكررة
+  3. تقارير وتنبيهات للإدارة
+
+Clicking “دخول الموظفين” opens the login screen.
+Clicking “تقديم شكوى” opens the public complaint form.
+
+==================================================
+2) EMPLOYEE LOGIN SCREEN
+==================================================
+
+Add an employee/admin login screen.
+
+It should show:
+- Sada logo
+- Title: “دخول الموظفين”
+- Username field
+- Password field
+- Login button: “دخول لوحة التحليلات”
+- Default credentials box clearly visible:
+
+بيانات الدخول التجريبية:
+اسم المستخدم: admin@sada.gov.sa
+كلمة المرور: Sada@123
+
+Add note:
+“هذه نسخة تجريبية. الرجاء استخدام بيانات الدخول الافتراضية أعلاه.”
+
+Logic:
+- If user enters:
+  username = admin@sada.gov.sa
+  password = Sada@123
+  then open the admin dashboard.
+- If fields are wrong, show a small Arabic error message.
+- No real backend. Use frontend-only validation.
+
+==================================================
+3) PUBLIC COMPLAINT FORM
+==================================================
+
+Add a public complaint submission screen for beneficiaries.
+
+Important:
+This screen does NOT require login.
+Do NOT create full user accounts.
+Do NOT create profile pages.
+Do NOT create citizen complaint history.
+
+Fields:
+- الاسم الكامل (اختياري)
+- رقم الجوال (اختياري في النموذج التجريبي)
+- المدينة / الحي
+- نوع الشكوى
+- نص الشكوى
+- مرفق اختياري
+- Checkbox:
+  “أقر بصحة المعلومات المدخلة وأن البلاغ يعبر عن تجربة حقيقية.”
+- Button:
+  “إرسال الشكوى”
+
+After submission:
+Show a success screen/card:
+“تم استلام الشكوى بنجاح”
+“رقم الشكوى: SDA-2026-1842”
+“سيتم تحليل الشكوى ضمن بيانات النظام التجريبية.”
+
+Add a small note:
+“في النسخة الإنتاجية يمكن ربط التحقق بخدمات نفاذ أو رمز تحقق عبر الجوال.”
+
+==================================================
+4) ADMIN DASHBOARD REQUIREMENTS
+==================================================
+
+Keep the current admin dashboard but make sure it fully covers the official required screens.
+
+Admin sidebar navigation must include:
+
+1. لوحة التحكم
+2. استيراد الشكاوى
+3. تحليل المشاعر
+4. الاتجاهات الزمنية
+5. الموضوعات المتكررة
+6. التنبيهات
+7. تقرير الإدارة
+8. سجل الشكاوى
+9. تفاصيل شكوى
+10. الصلاحيات والتصفية
+
+The admin user should NOT write a public complaint from the admin panel.
+The admin can analyze existing/imported complaints only.
+
+==================================================
+5) ADD / IMPROVE REQUIRED ADMIN SCREENS
+==================================================
+
+A) لوحة التحكم
+Must include:
+- إجمالي الشكاوى
+- نسبة المشاعر الإيجابية
+- نسبة المشاعر السلبية
+- الشكاوى الحرجة
+- متوسط وقت الاستجابة
+- Donut chart for sentiment distribution
+- Line chart for sentiment trends over time
+- Recent complaints table
+
+B) استيراد الشكاوى
+Add a screen for importing complaints:
+- Upload box for CSV / Excel / JSON
+- Button: “تحميل بيانات تجريبية”
+- Show imported dataset summary:
+  - عدد السجلات
+  - عدد الشكاوى الصالحة
+  - عدد السجلات المستبعدة
+- Show small table preview of imported complaints.
+
+C) تحليل المشاعر
+Keep current analysis screen but improve it:
+- It should allow selecting an existing complaint from mock data OR entering a sample text.
+- Result panel must show:
+  - المشاعر المكتشفة
+  - نسبة الثقة
+  - الموضوع الرئيسي
+  - الكلمات المفتاحية
+  - مستوى الأولوية
+  - التوصية المقترحة
+
+D) الاتجاهات الزمنية
+Add a dedicated page:
+- Line chart showing sentiment trend over months.
+- Bar chart showing complaint volume by week.
+- Filter chips:
+  - آخر 7 أيام
+  - آخر 30 يوم
+  - آخر 90 يوم
+
+E) الموضوعات المتكررة
+Add page:
+- Top recurring topics:
+  - النظافة
+  - إنارة الشوارع
+  - الطرق والحفريات
+  - الحدائق
+  - الخدمات الإلكترونية
+- Use progress bars and counts.
+- Add “الموضوعات المتصاعدة” section.
+
+F) التنبيهات
+Add page:
+- Critical alerts list:
+  - “ارتفاع شكاوى الإنارة بنسبة 45% خلال أسبوع”
+  - “تكرار شكاوى النظافة في حي الروضة”
+  - “تصاعد الشكاوى السلبية حول الخدمات الإلكترونية”
+- Each alert should have severity:
+  - حرج
+  - متوسط
+  - منخفض
+
+G) تقرير الإدارة
+Add page:
+- Executive summary card:
+  “خلال هذا الشهر تم تحليل 1,247 شكوى...”
+- Top 3 issues
+- Recommended actions
+- Buttons:
+  - تصدير PDF
+  - تصدير Excel
+Buttons can be visual only.
+
+H) سجل الشكاوى
+Keep or improve:
+- Search
+- Filter by sentiment
+- Filter by topic
+- Filter by priority
+- Table with complaint records
+- Clicking a row opens complaint details.
+
+I) تفاصيل شكوى
+Add modal or page:
+- Full complaint text
+- Sentiment
+- Topic
+- Keywords
+- Priority
+- Suggested response
+- Status
+- Date
+- District
+
+J) الصلاحيات والتصفية
+Add simple prototype page:
+- Role cards:
+  - مدير النظام
+  - محلل بيانات
+  - مشرف جودة
+- Show what each role can access.
+- Add filters configuration:
+  - حسب الفترة
+  - حسب الجهة
+  - حسب الموضوع
+  - حسب المشاعر
+
+==================================================
+6) MOCK DATA
+==================================================
+
+Add or improve mock data with at least 50 Arabic complaint records.
+
+Each record should include:
+- id
+- text
+- sentiment: positive / negative / neutral
+- topic
+- priority
+- district
+- date
+- status
+- keywords
+- suggestedAction
+
+Use realistic Saudi Arabic complaint examples.
+Topics:
+- النظافة
+- إنارة الشوارع
+- الطرق والحفريات
+- الحدائق
+- الخدمات الإلكترونية
+- رخص البناء
+- إدارة النفايات
+
+Districts:
+- حي الروضة
+- حي الأمير سلطان
+- حي الجامعة
+- حي الفيصلية
+- حي النخيل
+- حي اليرموك
+
+==================================================
+7) FRONTEND LOGIC
+==================================================
+
+No backend.
+No database.
+No authentication server.
+Everything should be simulated in frontend only.
+
+Required interactions:
+- Navigation between landing, login, public complaint, and admin pages.
+- Login validation using default credentials.
+- Submit complaint → success message with generated complaint number.
+- Admin navigation between all pages.
+- Charts render correctly.
+- Filters and search should work at least visually or with simple frontend filtering.
+- Row click opens complaint details.
+
+==================================================
+8) QUALITY REQUIREMENTS
+==================================================
+
+Before finishing, verify:
+- All sidebar links work.
+- No broken buttons.
+- Arabic text is aligned correctly.
+- Layout is responsive.
+- Colors match Sada identity.
+- Landing page looks professional and not generic.
+- Admin dashboard remains the main focus.
+- Public complaint page is simple and secondary.
+- No backend is added.
+- No English UI labels remain.
+
+Please modify the existing files and keep the project simple, clean, and easy to continue in Claude Code later.
