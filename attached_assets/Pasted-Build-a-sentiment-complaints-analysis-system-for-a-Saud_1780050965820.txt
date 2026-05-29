@@ -1,0 +1,138 @@
+Build a sentiment & complaints analysis system for a Saudi government platform called "Sada" (صدى).
+
+## CRITICAL: BRAND IDENTITY (STRICT - DO NOT DEVIATE)
+
+This system is part of an existing platform with a strict brand identity. You MUST follow it exactly:
+
+**Colors (use as CSS variables):**
+- Brunswick Green (primary): #004D40
+- Obsidian Black (dark surfaces, sidebar): #1A202C  
+- Marigold Yellow (accent only): #ECC94B
+- Pure White: #FFFFFF
+- Background: #F5F7FA (light gray)
+- Border: #E2E8F0
+
+**Typography:**
+- Primary font: Tajawal (Google Fonts)
+- Secondary font: IBM Plex Sans Arabic (Google Fonts)
+- Load both from Google Fonts CDN
+
+**Logo:**
+I will provide the logo file separately. Place it in the sidebar top-left (right in RTL).
+
+**Language & Direction:**
+- Arabic only (no English in UI text)
+- dir="rtl" on html element
+- All layouts flow right-to-left
+
+**Aesthetic:**
+- Minimalist, technological, authoritative
+- NO glassmorphism, NO neumorphism, NO gradients
+- Flat design with subtle shadows only
+- Clean lines, generous whitespace
+- Government-grade professional look
+
+## TECHNICAL STACK (STRICT)
+
+- Pure HTML + CSS + Vanilla JavaScript ONLY
+- NO React, NO Vue, NO frameworks
+- NO Tailwind CSS (use plain CSS with variables)
+- Chart.js for charts (CDN)
+- All files in one project, no build step
+
+## WHAT TO BUILD
+
+A 4-screen sentiment analysis dashboard:
+
+### Screen 1: Main Dashboard (default view)
+
+**Layout:**
+- Fixed sidebar (260px) on the right side (RTL)
+  - Sada logo at top
+  - Navigation: لوحة التحكم | تحليل شكوى | سجل الشكاوى | التقارير
+- Top header with title + user chip on left (RTL)
+- Main content area
+
+**KPI Cards (4 cards in a row):**
+1. إجمالي الشكاوى هذا الشهر: 1,247
+2. مشاعر إيجابية: 42% (green indicator)
+3. مشاعر سلبية: 31% (red indicator)
+4. متوسط وقت الاستجابة: 2.3 يوم
+
+**Charts:**
+- Line chart: Sentiment trend over last 30 days (3 lines: positive, neutral, negative)
+- Donut chart: Topic distribution (نظافة، إنارة، طرق، حدائق، خدمات)
+
+**Recent Complaints Table:**
+Last 6 complaints with: ID, text excerpt, sentiment badge, topic, date, status
+
+### Screen 2: Analyze New Complaint
+
+- Large textarea for complaint input (Arabic, RTL)
+- "تحليل الشكوى" button (primary green)
+- Result panel showing:
+  - Sentiment badge with confidence %
+  - Detected topic
+  - Extracted keywords (chips)
+  - Priority level (high/medium/low)
+  - Suggested response template
+- Use mock logic (keyword-based scoring) - no real AI needed yet
+
+### Screen 3: All Complaints (Inbox)
+
+- Filters bar: sentiment, topic, date range, search
+- Full data table with 50 mock complaints
+- Click row → modal with full complaint details
+- Pagination (10 per page)
+
+### Screen 4: Reports & Analytics
+
+- Monthly comparison bar chart
+- Top 5 trending topics (list with progress bars)
+- Heatmap: complaints by district (use Saudi districts: حي الأمير سلطان، حي الروضة، etc.)
+- Export buttons (PDF, Excel) - just visual, no actual export
+
+## MOCK DATA REQUIREMENTS
+
+Generate 50+ realistic Arabic complaints:
+- Mix of positive feedback (thanks for new park), negative (broken streetlight for weeks), neutral (asking about service)
+- Topics: نظافة بلدية, إنارة الشوارع, حالة الطرق, الحدائق والمنتزهات, خدمات إلكترونية, رخص البناء, إدارة النفايات
+- Districts: Use real Saudi neighborhood names
+- Realistic timestamps in past 90 days
+- Variety in tone and length
+
+## COMPONENTS STYLE GUIDE
+
+**KPI Card:**
+- White background, 1px border #E2E8F0
+- 14px border-radius
+- 20px padding
+- Label (small gray), Value (large bold), Delta (colored chip)
+- Subtle hover lift
+
+**Buttons:**
+- Primary: Brunswick Green bg, white text, 10px radius
+- Secondary: White bg, dark text, gray border
+- Ghost: Transparent, dark text on hover bg
+
+**Sentiment Badges:**
+- Positive: green tint background, dark green text
+- Negative: red tint background, dark red text  
+- Neutral: gray tint background, dark gray text
+- Each has a small colored dot
+
+**Tables:**
+- Header row: light gray bg, small uppercase labels
+- Row hover: very light gray
+- 14px font size, 14px padding
+
+## DELIVERABLES
+
+1. index.html (main file with all 4 screens, switched via JS)
+2. styles.css (all styling, using CSS variables)
+3. app.js (navigation, mock data, chart rendering)
+4. mock-data.js (50+ complaints in JSON)
+
+Start with screen 1 (Dashboard) and make sure it looks polished before moving to other screens.
+
+IMPORTANT: Do not invent your own colors or fonts. Stick to the brand identity exactly as specified above.

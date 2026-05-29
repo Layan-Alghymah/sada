@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Sada – Sentiment & Complaints Dashboard"
+version = "1.0.0"
+id = "artifacts/sada"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22876
+
+[services.development]
+run = "pnpm --filter @workspace/sada run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sada", "run", "build" ]
+publicDir = "artifacts/sada/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22876"
+BASE_PATH = "/"
