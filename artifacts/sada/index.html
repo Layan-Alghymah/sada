@@ -326,10 +326,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
               <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
             </svg>
-            بيانات الدخول التجريبية
+            بيانات الدخول التجريبية — <span style="text-decoration:underline;cursor:pointer;font-weight:600;" onclick="document.getElementById('loginEmail').value='admin@sada.gov.sa';document.getElementById('loginPass').value='Sada@123';">اضغط للتعبئة</span>
           </div>
-          <div class="demo-creds-row"><span>اسم المستخدم</span><code>admin@sada.gov.sa</code></div>
-          <div class="demo-creds-row"><span>كلمة المرور</span><code>Sada@123</code></div>
+          <div class="demo-creds-row" style="cursor:pointer;" onclick="document.getElementById('loginEmail').value='admin@sada.gov.sa';document.getElementById('loginPass').value='Sada@123';"><span>اسم المستخدم</span><code>admin@sada.gov.sa</code></div>
+          <div class="demo-creds-row" style="cursor:pointer;" onclick="document.getElementById('loginEmail').value='admin@sada.gov.sa';document.getElementById('loginPass').value='Sada@123';"><span>كلمة المرور</span><code>Sada@123</code></div>
         </div>
         <form id="loginForm" onsubmit="doLogin(event)" novalidate>
           <div class="field-group">
