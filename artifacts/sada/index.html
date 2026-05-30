@@ -31,6 +31,55 @@
         document.body.style.overflow = '';
         document.getElementById('loginError').textContent = '';
       }
+      function doLogin(e) {
+        e.preventDefault();
+        var email = document.getElementById('loginEmail').value.trim();
+        var pass  = document.getElementById('loginPass').value;
+        var err   = document.getElementById('loginError');
+        if (email === 'admin@sada.gov.sa' && pass === 'Sada@123') {
+          err.textContent = '';
+          closeLoginModal();
+          showPage('admin');
+          setTimeout(function() { if (typeof initAdmin === 'function') initAdmin(); }, 100);
+        } else {
+          err.textContent = 'بيانات الدخول غير صحيحة. يرجى استخدام البيانات التجريبية المعروضة أعلاه.';
+        }
+      }
+      function fillTrackDemo(ref, phone) {
+        var r = document.getElementById('trackRef');
+        var p = document.getElementById('trackPhone');
+        var e = document.getElementById('trackError');
+        var res = document.getElementById('trackResult');
+        if (r) r.value = ref;
+        if (p) p.value = phone;
+        if (e) e.textContent = '';
+        if (res) res.style.display = 'none';
+      }
+      function lookupTransaction() {
+        var refVal   = (document.getElementById('trackRef').value   || '').trim().toUpperCase();
+        var phoneVal = (document.getElementById('trackPhone').value || '').trim();
+        var errEl    = document.getElementById('trackError');
+        var resultEl = document.getElementById('trackResult');
+        errEl.textContent = '';
+        resultEl.style.display = 'none';
+        if (!refVal)   { errEl.textContent = 'يرجى إدخال رقم المرجع.'; return; }
+        if (!phoneVal) { errEl.textContent = 'يرجى إدخال رقم الجوال.'; return; }
+        if (!/^(05\d{8}|\+9665\d{8})$/.test(phoneVal)) { errEl.textContent = 'رقم الجوال غير صحيح.'; return; }
+        var data = typeof TRACKING_DATA !== 'undefined' ? TRACKING_DATA : [];
+        var record = data.find(function(r) { return r.ref === refVal && r.phone === phoneVal; });
+        if (!record) { errEl.textContent = 'لم يتم العثور على معاملة مطابقة.'; return; }
+        var typeClass   = { 'شكوى':'complaint', 'طلب':'request', 'اقتراح':'suggestion', 'استفسار':'inquiry' };
+        var statusClass = { 'جديد':'req-new', 'قيد المراجعة':'req-reviewing', 'قيد التنفيذ':'req-implementing', 'مكتمل':'req-done', 'مرفوض':'req-rejected' };
+        document.getElementById('trRef').textContent        = record.ref;
+        document.getElementById('trType').innerHTML         = '<span class="type-badge '  + (typeClass[record.type]     || '') + '">' + record.type   + '</span>';
+        document.getElementById('trTitle').textContent      = record.title;
+        document.getElementById('trStatus').innerHTML       = '<span class="status-badge '+ (statusClass[record.status] || '') + '">' + record.status + '</span>';
+        document.getElementById('trDate').textContent       = record.date;
+        document.getElementById('trLastUpdate').textContent = record.lastUpdate;
+        document.getElementById('trNotes').textContent      = record.notes;
+        resultEl.style.display = 'block';
+        setTimeout(function() { resultEl.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 50);
+      }
     </script>
   </head>
   <body>
