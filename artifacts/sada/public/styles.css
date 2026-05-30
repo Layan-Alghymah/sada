@@ -45,7 +45,8 @@ ul { list-style: none; padding: 0; margin: 0; }
 #page-admin.active { display: flex; }
 
 /* ===== LANDING PAGE ===== */
-#page-landing { background: var(--white); display: flex; flex-direction: column; }
+#page-landing { background: var(--white); flex-direction: column; }
+#page-landing.active { display: flex; }
 .land-nav {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 48px; height: 68px;
