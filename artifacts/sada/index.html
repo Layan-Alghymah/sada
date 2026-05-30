@@ -725,90 +725,115 @@
           <!-- Import -->
           <main class="screen" id="screen-import">
             <div class="import-layout">
+
+              <!-- Column Requirements Card -->
+              <div class="card import-cols-card">
+                <div class="card-header">
+                  <div class="card-title">متطلبات الأعمدة في ملف Excel</div>
+                  <span class="import-req-badge">مطلوب عمود واحد كحدٍّ أدنى</span>
+                </div>
+                <div class="card-body">
+                  <div class="import-cols-grid">
+                    <div class="import-col-item required">
+                      <div class="import-col-badge req">مطلوب</div>
+                      <div class="import-col-name">نص الشكوى</div>
+                      <div class="import-col-hint">أو: complaint / text / الشكوى</div>
+                    </div>
+                    <div class="import-col-item optional">
+                      <div class="import-col-badge opt">اختياري</div>
+                      <div class="import-col-name">الموضوع</div>
+                      <div class="import-col-hint">أو: topic / category</div>
+                    </div>
+                    <div class="import-col-item optional">
+                      <div class="import-col-badge opt">اختياري</div>
+                      <div class="import-col-name">الحي</div>
+                      <div class="import-col-hint">أو: district / المنطقة / المدينة</div>
+                    </div>
+                    <div class="import-col-item optional">
+                      <div class="import-col-badge opt">اختياري</div>
+                      <div class="import-col-name">التاريخ</div>
+                      <div class="import-col-hint">أو: date / تاريخ</div>
+                    </div>
+                    <div class="import-col-item optional">
+                      <div class="import-col-badge opt">اختياري</div>
+                      <div class="import-col-name">الأولوية</div>
+                      <div class="import-col-hint">high / medium / low</div>
+                    </div>
+                    <div class="import-col-item optional">
+                      <div class="import-col-badge opt">اختياري</div>
+                      <div class="import-col-name">الحالة</div>
+                      <div class="import-col-hint">مفتوحة / قيد المعالجة / مغلقة</div>
+                    </div>
+                    <div class="import-col-item optional">
+                      <div class="import-col-badge opt">اختياري</div>
+                      <div class="import-col-name">المشاعر</div>
+                      <div class="import-col-hint">positive / negative / neutral</div>
+                    </div>
+                    <div class="import-col-item optional">
+                      <div class="import-col-badge opt">اختياري</div>
+                      <div class="import-col-name">رقم الشكوى</div>
+                      <div class="import-col-hint">أو: id / complaint_id</div>
+                    </div>
+                  </div>
+                  <div class="import-cols-note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    الأعمدة غير الموجودة ستُكتشف تلقائياً أو تُترك فارغة. الملفات المدعومة: <strong>XLSX, XLS, CSV</strong>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Upload Card -->
               <div class="card">
                 <div class="card-header">
                   <div class="card-title">رفع ملف البيانات</div>
                 </div>
                 <div class="card-body">
-                  <div
-                    class="upload-zone large-upload"
-                    onclick="simulateImport()"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.5"
-                      width="48"
-                      height="48"
-                      style="color: var(--green); opacity: 0.7"
-                    >
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                      <polyline points="17 8 12 3 7 8" />
-                      <line x1="12" y1="3" x2="12" y2="15" />
+                  <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleImportFileInput(this)" />
+                  <div class="upload-zone large-upload" id="importDropZone"
+                    onclick="document.getElementById('importFileInput').click()"
+                    ondragover="importDragOver(event)"
+                    ondragleave="importDragLeave(event)"
+                    ondrop="importDrop(event)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48" style="color:var(--green);opacity:.7">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="17 8 12 3 7 8"/>
+                      <line x1="12" y1="3" x2="12" y2="15"/>
                     </svg>
-                    <span>اسحب ملف CSV أو Excel أو JSON هنا</span>
-                    <small>أو انقر لاختيار الملف</small>
+                    <span>اسحب ملف Excel أو CSV هنا</span>
+                    <small>أو انقر لاختيار الملف — XLSX, XLS, CSV</small>
                   </div>
-                  <div
-                    style="
-                      text-align: center;
-                      margin: 16px 0;
-                      color: var(--text-muted);
-                      font-size: 0.85rem;
-                    "
-                  >
-                    — أو —
-                  </div>
-                  <button
-                    class="btn btn-primary"
-                    style="width: 100%"
-                    onclick="simulateImport()"
-                  >
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      width="17"
-                      height="17"
-                    >
-                      <path d="M12 2a10 10 0 1 0 10 10" />
-                      <path d="M22 2L11 13" />
-                      <path d="M15 2h7v7" />
-                    </svg>
+                  <div id="importValidationMsg"></div>
+                  <div style="text-align:center;margin:16px 0;color:var(--text-muted);font-size:.85rem">— أو —</div>
+                  <button class="btn btn-outline" style="width:100%" onclick="simulateImport()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M22 2L11 13"/><path d="M15 2h7v7"/></svg>
                     تحميل بيانات تجريبية
                   </button>
                 </div>
               </div>
-              <div class="card" id="importResult" style="display: none">
+
+              <!-- Results Card -->
+              <div class="card" id="importResult" style="display:none">
                 <div class="card-header">
                   <div class="card-title">ملخص الاستيراد</div>
-                  <span class="badge positive">مكتمل</span>
+                  <span class="badge positive" id="importResultBadge">مكتمل</span>
                 </div>
                 <div class="card-body">
                   <div class="import-stats">
-                    <div class="import-stat">
-                      <span class="is-val">52</span
-                      ><span class="is-label">إجمالي السجلات</span>
-                    </div>
-                    <div class="import-stat">
-                      <span class="is-val pos">49</span
-                      ><span class="is-label">سجلات صالحة</span>
-                    </div>
-                    <div class="import-stat">
-                      <span class="is-val neg">3</span
-                      ><span class="is-label">سجلات مستبعدة</span>
-                    </div>
+                    <div class="import-stat"><span class="is-val" id="importTotal">0</span><span class="is-label">إجمالي السجلات</span></div>
+                    <div class="import-stat"><span class="is-val pos" id="importValid">0</span><span class="is-label">سجلات صالحة</span></div>
+                    <div class="import-stat"><span class="is-val neg" id="importSkipped">0</span><span class="is-label">سجلات مستبعدة</span></div>
                   </div>
-                  <div class="table-wrap" style="margin-top: 16px">
+                  <div id="importColsDetected" class="import-detected-cols"></div>
+                  <div class="table-wrap" style="margin-top:16px">
                     <table class="data-table">
                       <thead>
                         <tr>
                           <th>رقم الشكوى</th>
-                          <th>مقتطف</th>
+                          <th>مقتطف النص</th>
                           <th>الموضوع</th>
+                          <th>الحي</th>
                           <th>التاريخ</th>
+                          <th>الحالة</th>
                         </tr>
                       </thead>
                       <tbody id="importTableBody"></tbody>
@@ -816,6 +841,7 @@
                   </div>
                 </div>
               </div>
+
             </div>
           </main>
 

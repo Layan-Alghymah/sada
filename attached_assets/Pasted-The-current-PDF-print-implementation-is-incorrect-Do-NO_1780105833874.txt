@@ -1,0 +1,154 @@
+The current PDF/print implementation is incorrect.
+
+Do NOT print the current screen.
+
+Do NOT export the visible dashboard DOM.
+
+Do NOT capture the page as a screenshot.
+
+Instead create a dedicated report document generator.
+
+==================================================
+NEW REPORT ARCHITECTURE
+==================================================
+
+Separate:
+
+1. Report UI page
+2. Exported report document
+
+The exported report must be generated from structured report data.
+
+The PDF should NOT depend on current scroll position.
+
+The PDF should NOT depend on visible cards.
+
+The PDF should NOT depend on screen layout.
+
+==================================================
+EXPORT DOCUMENT STRUCTURE
+==================================================
+
+Generate a dedicated printable report template.
+
+Page 1:
+
+- Sada logo
+- Report title
+- Reporting period
+- Generation date
+- Executive summary
+
+Page 2:
+
+- KPI summary table
+- Sentiment distribution
+- Complaint statistics
+
+Page 3:
+
+- Top recurring topics
+- Topic analysis table
+
+Page 4:
+
+- District analysis
+- High-risk locations
+
+Page 5:
+
+- Recommended actions
+- Management priorities
+
+Page 6:
+
+- Trend analysis
+- Key observations
+
+Page 7:
+
+- Decision support summary
+- Final recommendations
+
+==================================================
+CHART RULES
+==================================================
+
+Do not export cropped charts.
+
+Before export:
+
+Generate dedicated chart instances sized for A4 portrait.
+
+All charts must fit page width.
+
+Maximum chart width:
+170mm
+
+Maximum chart height:
+80mm
+
+Charts must be centered.
+
+==================================================
+LAYOUT RULES
+==================================================
+
+Use:
+
+A4 portrait
+
+@page {
+  size: A4 portrait;
+}
+
+Each major section should begin on a clean page.
+
+Use page-break-before where necessary.
+
+Avoid card layouts designed for dashboard screens.
+
+Convert KPI cards into tables when exporting.
+
+==================================================
+EXPORT CONTENT SOURCE
+==================================================
+
+Export ONLY report data.
+
+Never export:
+
+- Sidebar
+- Header navigation
+- User profile
+- Alert dropdown
+- Complaint import page
+- Dashboard widgets unrelated to report
+- Hidden admin components
+
+==================================================
+PDF QUALITY
+==================================================
+
+Generate a real executive report.
+
+The exported PDF should look like a government report document.
+
+Not like a screenshot of a web application.
+
+==================================================
+FINAL VALIDATION
+==================================================
+
+Verify:
+
+1. PDF is portrait.
+2. All charts are fully visible.
+3. No chart is cropped.
+4. No dashboard UI appears.
+5. No sidebar appears.
+6. No navigation appears.
+7. Report starts from page 1 regardless of scroll position.
+8. Arabic typography remains correct.
+9. KPI cards become printable tables.
+10. Exported PDF looks like an official management report.

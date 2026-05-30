@@ -291,14 +291,203 @@ function renderTopicChart() {
 }
 
 /* ===== IMPORT SCREEN ===== */
+
+/* Column aliases map */
+const COL_MAP = {
+  text:     ['نص الشكوى','الشكوى','complaint','text','نص','المحتوى','content'],
+  topic:    ['الموضوع','topic','category','التصنيف','نوع الشكوى'],
+  district: ['الحي','district','المنطقة','المدينة','الموقع','location','city','neighborhood'],
+  date:     ['التاريخ','date','تاريخ','تاريخ الشكوى','complaint_date'],
+  priority: ['الأولوية','priority','الخطورة','severity'],
+  status:   ['الحالة','status','حالة الشكوى'],
+  sentiment:['المشاعر','sentiment','feeling','emotion'],
+  id:       ['رقم الشكوى','id','complaint_id','رقم','كود','code','رقم_الشكوى']
+};
+
+function findColKey(headers, aliases) {
+  for (const h of headers) {
+    const norm = h.trim().toLowerCase();
+    for (const alias of aliases) {
+      if (norm === alias.toLowerCase()) return h;
+    }
+  }
+  return null;
+}
+
+function importDragOver(e) {
+  e.preventDefault();
+  document.getElementById('importDropZone')?.classList.add('drag-over');
+}
+window.importDragOver = importDragOver;
+
+function importDragLeave(e) {
+  document.getElementById('importDropZone')?.classList.remove('drag-over');
+}
+window.importDragLeave = importDragLeave;
+
+window.importDrop = function(e) {
+  e.preventDefault();
+  document.getElementById('importDropZone')?.classList.remove('drag-over');
+  const file = e.dataTransfer?.files?.[0];
+  if (file) processImportFile(file);
+};
+
+window.handleImportFileInput = function(input) {
+  const file = input.files?.[0];
+  if (file) processImportFile(file);
+  input.value = '';
+};
+
+function showImportValidation(type, msg) {
+  const el = document.getElementById('importValidationMsg');
+  if (!el) return;
+  el.innerHTML = `<div class="import-val-msg ${type}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15">
+      ${type==='error'
+        ? '<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>'
+        : '<circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/>'}
+    </svg>
+    ${msg}
+  </div>`;
+}
+
+function processImportFile(file) {
+  const validTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.ms-excel','text/csv','application/csv'];
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (!['xlsx','xls','csv'].includes(ext)) {
+    showImportValidation('error', `نوع الملف غير مدعوم: <strong>.${ext}</strong> — يُرجى رفع ملف XLSX أو XLS أو CSV`);
+    return;
+  }
+  if (typeof XLSX === 'undefined') {
+    showImportValidation('error', 'مكتبة قراءة Excel غير محملة. يُرجى التحقق من الاتصال بالإنترنت وإعادة تحميل الصفحة.');
+    return;
+  }
+  showImportValidation('success', `جارٍ قراءة الملف: <strong>${file.name}</strong>…`);
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      const data = new Uint8Array(ev.target.result);
+      const wb = XLSX.read(data, { type:'array', cellDates:true });
+      const wsName = wb.SheetNames[0];
+      const ws = wb.Sheets[wsName];
+      const rows = XLSX.utils.sheet_to_json(ws, { defval:'' });
+
+      if (!rows.length) {
+        showImportValidation('error', 'الملف فارغ أو لا يحتوي على بيانات في الورقة الأولى.');
+        return;
+      }
+
+      const headers = Object.keys(rows[0]);
+
+      /* Resolve column keys */
+      const resolved = {};
+      for (const [key, aliases] of Object.entries(COL_MAP)) {
+        resolved[key] = findColKey(headers, aliases);
+      }
+
+      /* Require at least text column */
+      if (!resolved.text) {
+        showImportValidation('error',
+          `لم يُعثر على عمود <strong>نص الشكوى</strong> في الملف.<br>
+           الأعمدة الموجودة: <em>${headers.join(' — ')}</em><br>
+           يُرجى تسمية العمود: <strong>نص الشكوى</strong> أو <strong>complaint</strong> أو <strong>text</strong>`);
+        return;
+      }
+
+      /* Parse rows */
+      let valid = 0, skipped = 0;
+      const parsed = [];
+      let counter = 1;
+      for (const row of rows) {
+        const text = String(row[resolved.text] || '').trim();
+        if (!text) { skipped++; continue; }
+        valid++;
+        const id = resolved.id && row[resolved.id]
+          ? String(row[resolved.id]).trim()
+          : `IMP-${String(counter).padStart(4,'0')}`;
+        const topic    = resolved.topic    ? String(row[resolved.topic]||'').trim()    || 'غير محدد' : 'غير محدد';
+        const district = resolved.district ? String(row[resolved.district]||'').trim() || 'غير محدد' : 'غير محدد';
+        const date     = resolved.date     ? String(row[resolved.date]||'').trim()     || '—'        : '—';
+        const status   = resolved.status   ? String(row[resolved.status]||'').trim()   || 'مفتوحة'   : 'مفتوحة';
+        parsed.push({ id, text, topic, district, date, status });
+        counter++;
+      }
+
+      /* Detected columns list */
+      const detectedCols = Object.entries(resolved)
+        .filter(([,v])=>v)
+        .map(([k,v])=>`<span class="import-detected-chip">${v}</span>`)
+        .join('');
+      const missingCols = Object.entries(resolved)
+        .filter(([k,v])=>!v && k!=='id')
+        .map(([k])=>COL_MAP[k][0])
+        .join(' — ');
+
+      document.getElementById('importTotal').textContent   = rows.length;
+      document.getElementById('importValid').textContent   = valid;
+      document.getElementById('importSkipped').textContent = skipped;
+      document.getElementById('importColsDetected').innerHTML =
+        `<div class="import-detected-row"><strong>أعمدة تم رصدها:</strong> ${detectedCols || '—'}</div>` +
+        (missingCols ? `<div class="import-missing-cols">أعمدة غير موجودة (ستُترك فارغة): ${missingCols}</div>` : '');
+
+      const tbody = document.getElementById('importTableBody');
+      tbody.innerHTML = parsed.slice(0,15).map(c=>`
+        <tr>
+          <td><span class="row-id">${c.id}</span></td>
+          <td><span class="complaint-excerpt">${c.text.slice(0,70)}${c.text.length>70?'…':''}</span></td>
+          <td>${c.topic}</td>
+          <td>${c.district}</td>
+          <td>${c.date}</td>
+          <td>${statusBadge(c.status)}</td>
+        </tr>`).join('');
+
+      const result = document.getElementById('importResult');
+      result.style.display = 'block';
+      document.getElementById('importResultBadge').textContent = skipped===0 ? 'مكتمل' : 'مكتمل مع تحذيرات';
+      document.getElementById('importResultBadge').className = `badge ${skipped===0?'positive':'neutral'}`;
+      result.scrollIntoView({ behavior:'smooth', block:'nearest' });
+
+      showImportValidation('success',
+        `تم قراءة الملف بنجاح — <strong>${file.name}</strong> — ${valid} سجل صالح${skipped?` (${skipped} مستبعد لكون الحقل فارغاً)`:''}`);
+
+    } catch(err) {
+      showImportValidation('error', `فشل قراءة الملف: ${err.message || 'خطأ غير متوقع'}`);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
 window.simulateImport = function() {
+  const tbody = document.getElementById('importTableBody');
+  tbody.innerHTML = COMPLAINTS.slice(0,10).map(c=>`
+    <tr>
+      <td><span class="row-id">${c.id}</span></td>
+      <td><span class="complaint-excerpt">${c.text.slice(0,70)}…</span></td>
+      <td>${c.topic}</td>
+      <td>${c.district||'—'}</td>
+      <td>${formatDate(c.date)}</td>
+      <td>${statusBadge(c.status)}</td>
+    </tr>`).join('');
+  document.getElementById('importTotal').textContent   = '52';
+  document.getElementById('importValid').textContent   = '49';
+  document.getElementById('importSkipped').textContent = '3';
+  document.getElementById('importColsDetected').innerHTML =
+    `<div class="import-detected-row"><strong>أعمدة تم رصدها:</strong>
+      <span class="import-detected-chip">نص الشكوى</span>
+      <span class="import-detected-chip">الموضوع</span>
+      <span class="import-detected-chip">الحي</span>
+      <span class="import-detected-chip">التاريخ</span>
+      <span class="import-detected-chip">الأولوية</span>
+      <span class="import-detected-chip">الحالة</span>
+    </div>`;
+  document.getElementById('importResultBadge').textContent = 'مكتمل';
+  document.getElementById('importResultBadge').className = 'badge positive';
   const result = document.getElementById('importResult');
   result.style.display = 'block';
-  const tbody = document.getElementById('importTableBody');
-  tbody.innerHTML = COMPLAINTS.slice(0,8).map(c => `
-    <tr><td><span class="row-id">${c.id}</span></td><td><span class="complaint-excerpt">${c.text}</span></td><td>${c.topic}</td><td>${formatDate(c.date)}</td></tr>`).join('');
   result.scrollIntoView({ behavior:'smooth', block:'nearest' });
-  showToast('تم تحميل البيانات التجريبية بنجاح');
+  showImportValidation('success', 'تم تحميل البيانات التجريبية بنجاح (52 سجل)');
 };
 
 /* ===== ANALYZE SCREEN ===== */
