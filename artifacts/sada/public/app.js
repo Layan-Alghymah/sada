@@ -1,5 +1,41 @@
 'use strict';
 
+/* ===== EARLY REGISTRATION: tracking functions must be on window before any runtime error can stop later code ===== */
+window.fillTrackDemo = function(ref, phone) {
+  document.getElementById('trackRef').value   = ref;
+  document.getElementById('trackPhone').value = phone;
+  document.getElementById('trackError').textContent = '';
+  document.getElementById('trackResult').style.display = 'none';
+};
+
+window.lookupTransaction = function() {
+  const refVal   = document.getElementById('trackRef').value.trim().toUpperCase();
+  const phoneVal = document.getElementById('trackPhone').value.trim();
+  const errEl    = document.getElementById('trackError');
+  const resultEl = document.getElementById('trackResult');
+  errEl.textContent = '';
+  resultEl.style.display = 'none';
+  if (!refVal)   { errEl.textContent = 'يرجى إدخال رقم المرجع.'; return; }
+  if (!phoneVal) { errEl.textContent = 'يرجى إدخال رقم الجوال.'; return; }
+  if (!/^(05\d{8}|\+9665\d{8})$/.test(phoneVal)) { errEl.textContent = 'رقم الجوال غير صحيح.'; return; }
+  /* TRACKING_DATA is defined later in this file and is always available when user clicks */
+  var record = typeof TRACKING_DATA !== 'undefined'
+    ? TRACKING_DATA.find(function(r){ return r.ref === refVal && r.phone === phoneVal; })
+    : null;
+  if (!record) { errEl.textContent = 'لم يتم العثور على معاملة مطابقة.'; return; }
+  var typeClass   = { 'شكوى':'complaint', 'طلب':'request', 'اقتراح':'suggestion', 'استفسار':'inquiry' };
+  var statusClass = { 'جديد':'req-new', 'قيد المراجعة':'req-reviewing', 'قيد التنفيذ':'req-implementing', 'مكتمل':'req-completed', 'مغلق':'req-closed' };
+  document.getElementById('trRef').textContent        = record.ref;
+  document.getElementById('trType').innerHTML         = '<span class="type-badge ' + (typeClass[record.type]||'') + '">' + record.type + '</span>';
+  document.getElementById('trTitle').textContent      = record.title;
+  document.getElementById('trStatus').innerHTML       = '<span class="status-badge ' + (statusClass[record.status]||'') + '">' + record.status + '</span>';
+  document.getElementById('trDate').textContent       = record.date;
+  document.getElementById('trLastUpdate').textContent = record.lastUpdate;
+  document.getElementById('trNotes').textContent      = record.notes;
+  resultEl.style.display = 'block';
+  setTimeout(function(){ resultEl.scrollIntoView({ behavior:'smooth', block:'nearest' }); }, 50);
+};
+
 /* ===== MOCK DATA ===== */
 const COMPLAINTS = [
   { id:"SDA-001", text:"تلاحظت وجود إنارة معطلة في شارع الأمير فهد منذ أكثر من أسبوعين، ولم يتم إصلاحها حتى الآن مما يشكل خطراً على المارة", sentiment:"negative", topic:"إنارة الشوارع", district:"حي الأمير سلطان", date:"2026-05-25", status:"قيد المعالجة", priority:"high", keywords:["إنارة معطلة","شارع","خطر"], suggestedAction:"تكليف فريق صيانة الإنارة للمعاينة والإصلاح خلال 24 ساعة" },
@@ -1163,38 +1199,6 @@ const TRACKING_DATA = [
   { ref:'SDA-C-2026-7714', type:'شكوى',    title:'حفرة خطيرة في طريق الأمير سلطان',                 phone:'0551234567', status:'قيد المراجعة',  date:'2026-05-25', lastUpdate:'2026-05-28', notes:'تم رصد الموقع ميدانياً وإدراج الإصلاح ضمن الأولويات العاجلة.' },
   { ref:'SDA-R-2026-8899', type:'طلب',     title:'طلب تمديد شبكة الإنترنت لحي العزيزية',            phone:'0588765432', status:'جديد',           date:'2026-05-29', lastUpdate:'2026-05-29', notes:'تم استلام الطلب وتحويله للجهة المختصة للدراسة.' },
 ];
-
-window.fillTrackDemo = function(ref, phone) {
-  document.getElementById('trackRef').value   = ref;
-  document.getElementById('trackPhone').value = phone;
-  document.getElementById('trackError').textContent = '';
-  document.getElementById('trackResult').style.display = 'none';
-};
-
-window.lookupTransaction = function() {
-  const refVal   = document.getElementById('trackRef').value.trim().toUpperCase();
-  const phoneVal = document.getElementById('trackPhone').value.trim();
-  const errEl    = document.getElementById('trackError');
-  const resultEl = document.getElementById('trackResult');
-  errEl.textContent = '';
-  resultEl.style.display = 'none';
-  if (!refVal)   { errEl.textContent = 'يرجى إدخال رقم المرجع.'; return; }
-  if (!phoneVal) { errEl.textContent = 'يرجى إدخال رقم الجوال.'; return; }
-  if (!/^(05\d{8}|\+9665\d{8})$/.test(phoneVal)) { errEl.textContent = 'رقم الجوال غير صحيح.'; return; }
-  const record = TRACKING_DATA.find(r => r.ref === refVal && r.phone === phoneVal);
-  if (!record) { errEl.textContent = 'لم يتم العثور على معاملة مطابقة.'; return; }
-  const typeClass   = { 'شكوى':'complaint', 'طلب':'request', 'اقتراح':'suggestion', 'استفسار':'inquiry' };
-  const statusClass = { 'جديد':'req-new', 'قيد المراجعة':'req-reviewing', 'قيد التنفيذ':'req-implementing', 'مكتمل':'req-completed', 'مغلق':'req-closed' };
-  document.getElementById('trRef').textContent        = record.ref;
-  document.getElementById('trType').innerHTML         = `<span class="type-badge ${typeClass[record.type]||''}">${record.type}</span>`;
-  document.getElementById('trTitle').textContent      = record.title;
-  document.getElementById('trStatus').innerHTML       = `<span class="status-badge ${statusClass[record.status]||''}">${record.status}</span>`;
-  document.getElementById('trDate').textContent       = record.date;
-  document.getElementById('trLastUpdate').textContent = record.lastUpdate;
-  document.getElementById('trNotes').textContent      = record.notes;
-  resultEl.style.display = 'block';
-  setTimeout(() => resultEl.scrollIntoView({ behavior:'smooth', block:'nearest' }), 50);
-};
 
 /* ===== PHONE MOCK HELPER ===== */
 function mockPhone(seed) {
