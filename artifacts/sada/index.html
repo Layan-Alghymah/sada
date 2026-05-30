@@ -1155,18 +1155,10 @@
           <!-- Trends -->
           <main class="screen" id="screen-trends">
             <div class="trends-filters">
-              <button
-                class="filter-chip active"
-                onclick="setTrendFilter(this,'7')"
-              >
-                آخر 7 أيام
-              </button>
-              <button class="filter-chip" onclick="setTrendFilter(this,'30')">
-                آخر 30 يوم
-              </button>
-              <button class="filter-chip" onclick="setTrendFilter(this,'90')">
-                آخر 90 يوم
-              </button>
+              <button class="filter-chip active" onclick="setTrendFilter(this,'7')">آخر 7 أيام</button>
+              <button class="filter-chip" onclick="setTrendFilter(this,'30')">آخر 30 يوم</button>
+              <button class="filter-chip" onclick="setTrendFilter(this,'90')">آخر 90 يوم</button>
+              <span id="trendsPeriodBadge" class="trends-period-badge">عرض البيانات: آخر 7 أيام</span>
             </div>
             <div class="trends-grid">
               <div class="card">
@@ -1179,7 +1171,7 @@
               </div>
               <div class="card">
                 <div class="card-header">
-                  <div class="card-title">حجم الشكاوى الأسبوعية</div>
+                  <div class="card-title" id="trendBarTitle">حجم الشكاوى اليومية</div>
                 </div>
                 <div class="chart-wrap">
                   <canvas id="trendsBarChart"></canvas>
@@ -1816,6 +1808,39 @@ const MONTHLY_COMPARISON = {
   negative:[280,310,265,295,250,240,230]
 };
 
+const TRENDS_DATA = {
+  '7': {
+    lineLabels: ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],
+    positive:   [42, 38, 55, 48, 62, 51, 58],
+    negative:   [28, 35, 22, 31, 18, 25, 20],
+    neutral:    [20, 18, 25, 22, 28, 24, 30],
+    barLabels:  ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'],
+    barData:    [90, 91, 102, 101, 108, 100, 108],
+    barTitle:   'حجم الشكاوى اليومية',
+    label:      'آخر 7 أيام'
+  },
+  '30': {
+    lineLabels: ['الأسبوع الأول','الأسبوع الثاني','الأسبوع الثالث','الأسبوع الرابع'],
+    positive:   [285, 310, 340, 380],
+    negative:   [195, 175, 165, 150],
+    neutral:    [150, 165, 180, 195],
+    barLabels:  ['الأسبوع الأول','الأسبوع الثاني','الأسبوع الثالث','الأسبوع الرابع'],
+    barData:    [630, 650, 685, 725],
+    barTitle:   'حجم الشكاوى الأسبوعية',
+    label:      'آخر 30 يوم'
+  },
+  '90': {
+    lineLabels: ['مارس','أبريل','مايو'],
+    positive:   [920, 1050, 1180],
+    negative:   [620, 575, 530],
+    neutral:    [510, 540, 565],
+    barLabels:  ['مارس','أبريل','مايو'],
+    barData:    [2050, 2165, 2275],
+    barTitle:   'حجم الشكاوى الشهرية',
+    label:      'آخر 90 يوم'
+  }
+};
+
 const TRENDING_TOPICS = [
   { name:"حالة الطرق", count:245, pct:82 },
   { name:"إنارة الشوارع", count:198, pct:66 },
@@ -2350,50 +2375,85 @@ document.addEventListener('click', function(e) {
 });
 
 /* ===== TRENDS SCREEN ===== */
+let currentTrendPeriod = '7';
+
 function renderTrendsScreen() {
-  setTimeout(() => {
-    renderTrendsLine();
-    renderTrendsBar();
-  }, 50);
+  setTimeout(() => { applyTrendData(currentTrendPeriod, false); }, 50);
 }
 
-function renderTrendsLine() {
-  if (trendsLineInst) return;
-  const ctx = document.getElementById('trendsLineChart')?.getContext('2d');
-  if (!ctx) return;
-  trendsLineInst = new Chart(ctx, {
-    type:'line',
-    data:{ labels:MONTHLY_COMPARISON.labels, datasets:[
-      { label:'إيجابية', data:MONTHLY_COMPARISON.positive, borderColor:'#38A169', backgroundColor:'rgba(56,161,105,.08)', fill:true, tension:.4, borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#38A169' },
-      { label:'سلبية',   data:MONTHLY_COMPARISON.negative, borderColor:'#E53E3E', backgroundColor:'rgba(229,62,62,.06)', fill:false, tension:.4, borderWidth:2, pointRadius:4, pointBackgroundColor:'#E53E3E' },
-      { label:'محايدة',  data:MONTHLY_COMPARISON.neutral,  borderColor:'#A0AEC0', fill:false, tension:.4, borderWidth:1.5, pointRadius:3, pointBackgroundColor:'#A0AEC0' }
-    ]},
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'top', rtl:true, labels:{font:{family:'Tajawal',size:11},color:'#4A5568'} }, tooltip:{rtl:true,titleFont:{family:'Tajawal'},bodyFont:{family:'Tajawal'}} },
-      scales:{ x:{grid:{display:false},ticks:{font:{family:'Tajawal',size:12},color:'#718096'},border:{display:false}}, y:{grid:{color:'#EDF2F7'},ticks:{font:{family:'Tajawal',size:11},color:'#A0AEC0'},border:{display:false}} } }
-  });
-  ctx.canvas.parentNode.style.height='280px';
-}
+function applyTrendData(period, animate) {
+  const d = TRENDS_DATA[period] || TRENDS_DATA['7'];
 
-function renderTrendsBar() {
-  if (trendsBarInst) return;
-  const ctx = document.getElementById('trendsBarChart')?.getContext('2d');
-  if (!ctx) return;
-  const weekLabels = ['الأسبوع 1','الأسبوع 2','الأسبوع 3','الأسبوع 4','الأسبوع 5','الأسبوع 6','الأسبوع 7','الأسبوع 8'];
-  trendsBarInst = new Chart(ctx, {
-    type:'bar',
-    data:{ labels:weekLabels, datasets:[
-      { label:'إجمالي الشكاوى', data:[289,312,278,355,341,388,402,310], backgroundColor:'rgba(0,77,64,.7)', borderRadius:5, barPercentage:.6 }
-    ]},
-    options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{rtl:true,titleFont:{family:'Tajawal'},bodyFont:{family:'Tajawal'}} },
-      scales:{ x:{grid:{display:false},ticks:{font:{family:'Tajawal',size:11},color:'#718096'},border:{display:false}}, y:{grid:{color:'#EDF2F7'},ticks:{font:{family:'Tajawal',size:11},color:'#A0AEC0'},border:{display:false}} } }
-  });
-  ctx.canvas.parentNode.style.height='260px';
+  /* مؤشر الفترة */
+  const badge = document.getElementById('trendsPeriodBadge');
+  if (badge) badge.textContent = 'عرض البيانات: ' + d.label;
+
+  /* عنوان الرسم البياني الشريطي */
+  const barTitleEl = document.getElementById('trendBarTitle');
+  if (barTitleEl) barTitleEl.textContent = d.barTitle;
+
+  const animCfg = animate ? { duration: 600, easing: 'easeInOutQuart' } : { duration: 0 };
+
+  /* ── رسم اتجاه المشاعر ── */
+  const lineCtx = document.getElementById('trendsLineChart')?.getContext('2d');
+  if (lineCtx) {
+    if (trendsLineInst) {
+      trendsLineInst.options.animation = animCfg;
+      trendsLineInst.data.labels = d.lineLabels;
+      trendsLineInst.data.datasets[0].data = d.positive;
+      trendsLineInst.data.datasets[1].data = d.negative;
+      trendsLineInst.data.datasets[2].data = d.neutral;
+      trendsLineInst.update();
+    } else {
+      trendsLineInst = new Chart(lineCtx, {
+        type: 'line',
+        data: { labels: d.lineLabels, datasets: [
+          { label:'إيجابية', data:d.positive, borderColor:'#38A169', backgroundColor:'rgba(56,161,105,.08)', fill:true,  tension:.4, borderWidth:2.5, pointRadius:4, pointBackgroundColor:'#38A169' },
+          { label:'سلبية',   data:d.negative, borderColor:'#E53E3E', backgroundColor:'rgba(229,62,62,.06)', fill:false, tension:.4, borderWidth:2,   pointRadius:4, pointBackgroundColor:'#E53E3E' },
+          { label:'محايدة',  data:d.neutral,  borderColor:'#A0AEC0', fill:false, tension:.4, borderWidth:1.5, pointRadius:3, pointBackgroundColor:'#A0AEC0' }
+        ]},
+        options: {
+          responsive:true, maintainAspectRatio:false,
+          animation: animCfg,
+          plugins:{ legend:{ position:'top', rtl:true, labels:{font:{family:'Tajawal',size:11},color:'#4A5568'} }, tooltip:{rtl:true,titleFont:{family:'Tajawal'},bodyFont:{family:'Tajawal'}} },
+          scales:{ x:{grid:{display:false},ticks:{font:{family:'Tajawal',size:12},color:'#718096'},border:{display:false}}, y:{grid:{color:'#EDF2F7'},ticks:{font:{family:'Tajawal',size:11},color:'#A0AEC0'},border:{display:false}} }
+        }
+      });
+      lineCtx.canvas.parentNode.style.height = '280px';
+    }
+  }
+
+  /* ── الرسم البياني الشريطي ── */
+  const barCtx = document.getElementById('trendsBarChart')?.getContext('2d');
+  if (barCtx) {
+    if (trendsBarInst) {
+      trendsBarInst.options.animation = animCfg;
+      trendsBarInst.data.labels = d.barLabels;
+      trendsBarInst.data.datasets[0].data = d.barData;
+      trendsBarInst.update();
+    } else {
+      trendsBarInst = new Chart(barCtx, {
+        type: 'bar',
+        data: { labels: d.barLabels, datasets: [
+          { label:'إجمالي الشكاوى', data:d.barData, backgroundColor:'rgba(0,77,64,.7)', borderRadius:5, barPercentage:.6 }
+        ]},
+        options: {
+          responsive:true, maintainAspectRatio:false,
+          animation: animCfg,
+          plugins:{ legend:{display:false}, tooltip:{rtl:true,titleFont:{family:'Tajawal'},bodyFont:{family:'Tajawal'}} },
+          scales:{ x:{grid:{display:false},ticks:{font:{family:'Tajawal',size:11},color:'#718096'},border:{display:false}}, y:{grid:{color:'#EDF2F7'},ticks:{font:{family:'Tajawal',size:11},color:'#A0AEC0'},border:{display:false}} }
+        }
+      });
+      barCtx.canvas.parentNode.style.height = '260px';
+    }
+  }
 }
 
 window.setTrendFilter = function(btn, period) {
-  document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#screen-trends .filter-chip').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  showToast(`عرض بيانات آخر ${period} يوماً`);
+  currentTrendPeriod = period;
+  applyTrendData(period, true);
 };
 
 /* ===== TOPICS SCREEN ===== */
