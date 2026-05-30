@@ -853,6 +853,23 @@ textarea.field-input { height: auto; padding: 10px 12px; resize: vertical; }
 .kpi-section-label { font-size: .7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin: 0 0 10px; }
 .hero-note { font-size: .84rem; color: rgba(255,255,255,.6); margin-top: 14px; line-height: 1.6; }
 
+/* ===== TRACKING MODULE ===== */
+.track-form-wrap { max-width: 580px; margin: 0 auto; }
+.track-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.track-result-card { background: #fff; border: 2px solid var(--green); border-radius: 16px; padding: 24px 28px; margin-top: 24px; animation: fadeInUp .3s ease; }
+.track-result-header { display: flex; align-items: center; gap: 10px; font-size: .95rem; font-weight: 700; color: var(--green); margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1.5px solid #c8dcd9; }
+.track-result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.track-field { display: flex; flex-direction: column; gap: 5px; }
+.track-field-wide { grid-column: 1 / -1; }
+.track-field-label { font-size: .7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; }
+.track-field-value { font-size: .88rem; color: var(--text-dark); font-weight: 500; }
+.track-date { font-size: .82rem !important; color: var(--text-mid) !important; direction: ltr; text-align: right; }
+.track-notes { font-size: .83rem; line-height: 1.75; color: var(--text-mid); background: #f4f7f6; border: 1px solid #d4e5e2; border-radius: 8px; padding: 10px 14px; margin-top: 2px; }
+@media (max-width: 560px) {
+  .track-fields, .track-result-grid { grid-template-columns: 1fr; }
+  .track-field-wide { grid-column: 1; }
+}
+
 /* ===== SMS PREVIEW CARD ===== */
 .sms-preview-card { background: #f0f5f4; border: 1px solid #c8dcd9; border-radius: 12px; padding: 14px 18px; margin: 14px 0 6px; text-align: right; width: 100%; box-sizing: border-box; }
 .sms-preview-header { display: flex; align-items: center; gap: 7px; font-size: .78rem; font-weight: 700; color: var(--green-dark, #1a5c4f); margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #c8dcd9; }

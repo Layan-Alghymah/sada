@@ -1148,6 +1148,47 @@ function exportReportCSV(){
   URL.revokeObjectURL(url);
 }
 
+/* ===== TRACKING MODULE ===== */
+const TRACKING_DATA = [
+  { ref:'SDA-C-2026-1042', type:'شكوى',    title:'تلف في شبكة الصرف الصحي بحي النسيم',              phone:'0512345678', status:'قيد التنفيذ',   date:'2026-05-10', lastUpdate:'2026-05-22', notes:'تم إحالة الشكوى إلى إدارة الصرف الصحي، وجاري التنسيق مع الفريق الفني لتحديد موعد الإصلاح.' },
+  { ref:'SDA-C-2026-2387', type:'شكوى',    title:'انقطاع إنارة شارع الملك فهد',                      phone:'0556781234', status:'مكتمل',          date:'2026-05-02', lastUpdate:'2026-05-18', notes:'تم إصلاح العطل وتركيب 4 وحدات إضاءة جديدة في الشارع.' },
+  { ref:'SDA-R-2026-3154', type:'طلب',     title:'طلب رخصة بناء لمسكن في حي الروضة',                phone:'0501112233', status:'قيد المراجعة',  date:'2026-05-14', lastUpdate:'2026-05-25', notes:'الطلب قيد المراجعة من قِبل إدارة التراخيص، سيتم التواصل معكم خلال 5 أيام عمل.' },
+  { ref:'SDA-R-2026-4291', type:'طلب',     title:'طلب توصيل خدمة الغاز المنزلي',                    phone:'0534455667', status:'جديد',           date:'2026-05-27', lastUpdate:'2026-05-27', notes:'استُلم الطلب وسيتم التواصل معكم خلال 3 أيام عمل.' },
+  { ref:'SDA-S-2026-1830', type:'اقتراح',  title:'إنشاء حديقة عامة في حي الشمال',                   phone:'0578889900', status:'قيد المراجعة',  date:'2026-04-30', lastUpdate:'2026-05-20', notes:'الاقتراح قيد الدراسة من قِبل إدارة الشؤون البلدية وسيُرفع للجهات المختصة.' },
+  { ref:'SDA-I-2026-2055', type:'استفسار', title:'الاستفسار عن مواعيد استقبال طلبات الإعفاء',       phone:'0512223344', status:'مكتمل',          date:'2026-05-05', lastUpdate:'2026-05-07', notes:'تم الرد: مواعيد الاستقبال من الأحد إلى الخميس 8ص – 2م.' },
+  { ref:'SDA-C-2026-5678', type:'شكوى',    title:'انتشار النفايات في مدخل حي الورود',                phone:'0566778899', status:'مغلق',           date:'2026-04-15', lastUpdate:'2026-05-01', notes:'تمت معالجة الشكوى ورُفعت النفايات. تم إغلاق الملف.' },
+  { ref:'SDA-R-2026-6020', type:'طلب',     title:'طلب تركيب لوحة إرشادية في التقاطع الرئيسي',       phone:'0543211234', status:'قيد التنفيذ',   date:'2026-05-18', lastUpdate:'2026-05-26', notes:'صدر أمر العمل وسيتم التركيب خلال الأسبوع القادم.' },
+  { ref:'SDA-S-2026-3310', type:'اقتراح',  title:'إضافة مواقف سيارات أمام المجمع الصحي',            phone:'0509876543', status:'مكتمل',          date:'2026-04-20', lastUpdate:'2026-05-15', notes:'تم اعتماد الاقتراح وإدراجه في مشاريع الميزانية القادمة.' },
+  { ref:'SDA-I-2026-4470', type:'استفسار', title:'الاستفسار عن إجراءات الترخيص التجاري',            phone:'0527654321', status:'مكتمل',          date:'2026-05-08', lastUpdate:'2026-05-10', notes:'تم إرسال دليل الإجراءات الكاملة عبر البريد الإلكتروني المسجل.' },
+  { ref:'SDA-C-2026-7714', type:'شكوى',    title:'حفرة خطيرة في طريق الأمير سلطان',                 phone:'0551234567', status:'قيد المراجعة',  date:'2026-05-25', lastUpdate:'2026-05-28', notes:'تم رصد الموقع ميدانياً وإدراج الإصلاح ضمن الأولويات العاجلة.' },
+  { ref:'SDA-R-2026-8899', type:'طلب',     title:'طلب تمديد شبكة الإنترنت لحي العزيزية',            phone:'0588765432', status:'جديد',           date:'2026-05-29', lastUpdate:'2026-05-29', notes:'تم استلام الطلب وتحويله للجهة المختصة للدراسة.' },
+];
+
+window.lookupTransaction = function() {
+  const refVal   = document.getElementById('trackRef').value.trim().toUpperCase();
+  const phoneVal = document.getElementById('trackPhone').value.trim();
+  const errEl    = document.getElementById('trackError');
+  const resultEl = document.getElementById('trackResult');
+  errEl.textContent = '';
+  resultEl.style.display = 'none';
+  if (!refVal)   { errEl.textContent = 'يرجى إدخال رقم المرجع.'; return; }
+  if (!phoneVal) { errEl.textContent = 'يرجى إدخال رقم الجوال.'; return; }
+  if (!/^(05\d{8}|\+9665\d{8})$/.test(phoneVal)) { errEl.textContent = 'رقم الجوال غير صحيح.'; return; }
+  const record = TRACKING_DATA.find(r => r.ref === refVal && r.phone === phoneVal);
+  if (!record) { errEl.textContent = 'لم يتم العثور على معاملة مطابقة.'; return; }
+  const typeClass   = { 'شكوى':'complaint', 'طلب':'request', 'اقتراح':'suggestion', 'استفسار':'inquiry' };
+  const statusClass = { 'جديد':'req-new', 'قيد المراجعة':'req-reviewing', 'قيد التنفيذ':'req-implementing', 'مكتمل':'req-completed', 'مغلق':'req-closed' };
+  document.getElementById('trRef').textContent        = record.ref;
+  document.getElementById('trType').innerHTML         = `<span class="type-badge ${typeClass[record.type]||''}">${record.type}</span>`;
+  document.getElementById('trTitle').textContent      = record.title;
+  document.getElementById('trStatus').innerHTML       = `<span class="status-badge ${statusClass[record.status]||''}">${record.status}</span>`;
+  document.getElementById('trDate').textContent       = record.date;
+  document.getElementById('trLastUpdate').textContent = record.lastUpdate;
+  document.getElementById('trNotes').textContent      = record.notes;
+  resultEl.style.display = 'block';
+  setTimeout(() => resultEl.scrollIntoView({ behavior:'smooth', block:'nearest' }), 50);
+};
+
 /* ===== PHONE MOCK HELPER ===== */
 function mockPhone(seed) {
   let h = 0;
