@@ -852,3 +852,8 @@ textarea.field-input { height: auto; padding: 10px 12px; resize: vertical; }
 .kpi-icon.kpi-inq { background: var(--neutral-bg); color: var(--neutral-c); }
 .kpi-section-label { font-size: .7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin: 0 0 10px; }
 .hero-note { font-size: .84rem; color: rgba(255,255,255,.6); margin-top: 14px; line-height: 1.6; }
+
+/* ===== SMS PREVIEW CARD ===== */
+.sms-preview-card { background: #f0f5f4; border: 1px solid #c8dcd9; border-radius: 12px; padding: 14px 18px; margin: 14px 0 6px; text-align: right; width: 100%; box-sizing: border-box; }
+.sms-preview-header { display: flex; align-items: center; gap: 7px; font-size: .78rem; font-weight: 700; color: var(--green-dark, #1a5c4f); margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid #c8dcd9; }
+.sms-preview-body { font-size: .83rem; line-height: 1.9; color: #1a2e2b; white-space: pre-line; background: #fff; border-radius: 8px; padding: 12px 14px; border: 1px solid #d4e5e2; direction: rtl; }

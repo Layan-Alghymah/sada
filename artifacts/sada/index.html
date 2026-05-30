@@ -220,8 +220,8 @@
                     <input type="text" class="field-input" id="pubName" placeholder="مثال: محمد العمري" />
                   </div>
                   <div class="field-group">
-                    <label class="field-label">رقم الجوال <span class="optional">اختياري</span></label>
-                    <input type="tel" class="field-input" id="pubPhone" placeholder="05xxxxxxxx" />
+                    <label class="field-label">رقم الجوال <span class="required">*</span></label>
+                    <input type="tel" class="field-input" id="pubPhone" placeholder="05XXXXXXXX أو +9665XXXXXXXX" />
                   </div>
                   <div class="field-group">
                     <label class="field-label">المدينة / الحي <span class="required">*</span></label>
@@ -309,7 +309,14 @@
               </div>
               <h3 id="successTypeLabel">تم استلام المعاملة بنجاح</h3>
               <div class="success-ref" id="successRef"></div>
-              <p>سيتم معالجة المعاملة ضمن النسخة التجريبية للنظام.</p>
+              <p>تم إرسال إشعار إلى رقم الجوال المسجل.</p>
+              <div class="sms-preview-card">
+                <div class="sms-preview-header">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  معاينة الرسالة النصية
+                </div>
+                <div class="sms-preview-body" id="smsPreviewBody"></div>
+              </div>
               <button class="btn btn-primary" onclick="resetComplaint()">إرسال معاملة جديدة</button>
               <button class="btn btn-secondary" style="margin-top:8px" onclick="document.getElementById('request-section').scrollIntoView({behavior:'smooth'})">العودة للنموذج</button>
             </div>
@@ -1421,6 +1428,7 @@
                       <th>المشاعر</th>
                       <th>الموضوع</th>
                       <th>الحي</th>
+                      <th>رقم الجوال</th>
                       <th>الأولوية</th>
                       <th>التاريخ</th>
                       <th>الحالة</th>
@@ -1477,13 +1485,14 @@
                       <th>نوع المعاملة</th>
                       <th>العنوان</th>
                       <th>الجهة</th>
+                      <th>رقم الجوال</th>
                       <th>الأولوية</th>
                       <th>الحالة</th>
                       <th>التاريخ</th>
                     </tr>
                   </thead>
                   <tbody id="requestsTableBody">
-                    <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">جاري التحميل...</td></tr>
+                    <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">جاري التحميل...</td></tr>
                   </tbody>
                 </table>
               </div>

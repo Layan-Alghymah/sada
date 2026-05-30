@@ -169,12 +169,17 @@ window.updateFormByType = function() {
 window.submitComplaint = function(e) {
   e.preventDefault();
   const district = document.getElementById('pubDistrict').value;
+  const phone    = document.getElementById('pubPhone').value.trim();
   const type     = document.getElementById('pubType').value;
   const title    = document.getElementById('pubTitle').value.trim();
   const text     = document.getElementById('pubText').value.trim();
   const ack      = document.getElementById('pubAck').checked;
   const err      = document.getElementById('pubError');
   if (!district) { err.textContent = 'يرجى اختيار المدينة أو الحي.'; return; }
+  if (!phone)    { err.textContent = 'يرجى إدخال رقم الجوال.'; return; }
+  if (!/^(05\d{8}|\+9665\d{8})$/.test(phone)) {
+    err.textContent = 'رقم الجوال غير صحيح — يُقبل: 05XXXXXXXX أو +9665XXXXXXXX'; return;
+  }
   if (!type)     { err.textContent = 'يرجى اختيار نوع المعاملة.'; return; }
   if (!title)    { err.textContent = 'يرجى إدخال عنوان المعاملة.'; return; }
   if (!text)     { err.textContent = 'يرجى إدخال تفاصيل المعاملة.'; return; }
@@ -183,11 +188,15 @@ window.submitComplaint = function(e) {
   const codeMap = { 'شكوى':'C', 'طلب':'R', 'اقتراح':'S', 'استفسار':'I' };
   const code = codeMap[type] || 'X';
   const num  = String(Math.floor(1000 + Math.random() * 9000));
-  const ref  = 'SDA-' + code + '-' + num;
+  const ref  = 'SDA-' + code + '-2026-' + num;
   const labels = { 'شكوى':'الشكوى', 'طلب':'الطلب', 'اقتراح':'الاقتراح', 'استفسار':'الاستفسار' };
   document.getElementById('successRef').textContent = 'رقم المرجع: ' + ref;
   const labelEl = document.getElementById('successTypeLabel');
   if (labelEl) labelEl.textContent = 'تم استلام ' + (labels[type] || 'المعاملة') + ' بنجاح';
+  const smsEl = document.getElementById('smsPreviewBody');
+  if (smsEl) smsEl.textContent =
+    'عزيزي المستفيد،\n\nتم استلام طلبكم بنجاح عبر منصة صدى.\n\nرقم المرجع:\n' + ref +
+    '\n\nيمكن استخدام الرقم عند المتابعة أو الاستفسار.\n\nشكراً لتواصلكم.\n\nمنصة صدى';
   document.getElementById('complaintFormWrap').style.display = 'none';
   document.getElementById('complaintSuccess').style.display  = 'flex';
 };
@@ -822,7 +831,7 @@ function renderInboxTable() {
   if(!tbody) return;
 
   if(total===0){
-    tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:40px 20px;">
+    tbody.innerHTML=`<tr><td colspan="9" style="text-align:center;padding:40px 20px;">
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--text-muted);">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40" style="opacity:.35"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
         <strong style="font-size:.88rem;color:var(--text-mid);">لا توجد شكاوى مطابقة للفلاتر الحالية</strong>
@@ -840,6 +849,7 @@ function renderInboxTable() {
       <td>${sentimentBadge(c.sentiment)}</td>
       <td>${c.topic}</td>
       <td>${c.district||'—'}</td>
+      <td style="color:var(--text-mid);font-size:.78rem;white-space:nowrap;direction:ltr;text-align:right">${c.phone||mockPhone(c.id)}</td>
       <td>${priorityBadge(c.priority)}</td>
       <td>${formatDate(c.date)}</td>
       <td>${statusBadge(c.status)}</td>
@@ -1138,6 +1148,13 @@ function exportReportCSV(){
   URL.revokeObjectURL(url);
 }
 
+/* ===== PHONE MOCK HELPER ===== */
+function mockPhone(seed) {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return '05' + String(h % 100000000).padStart(8, '0').slice(0, 8);
+}
+
 /* ===== REQUESTS MODULE — MOCK DATA ===== */
 const REQUESTS_DATA = [
   // 15 طلبات خدمة
@@ -1211,7 +1228,7 @@ function renderRequestsScreen() {
   if (countEl) countEl.textContent = filtered.length + ' معاملة';
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">لا توجد معاملات مطابقة للفلتر المحدد</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted)">لا توجد معاملات مطابقة للفلتر المحدد</td></tr>`;
     return;
   }
 
@@ -1221,6 +1238,7 @@ function renderRequestsScreen() {
       <td><span class="type-badge ${typeClass[r.type] || ''}">${r.type}</span></td>
       <td><span class="complaint-excerpt" style="max-width:220px">${r.title}</span></td>
       <td style="color:var(--text-mid);font-size:.79rem">${r.dept}</td>
+      <td style="color:var(--text-mid);font-size:.78rem;white-space:nowrap;direction:ltr;text-align:right">${r.phone||mockPhone(r.id)}</td>
       <td><span class="priority-badge ${r.priority}">${prioLabel[r.priority] || r.priority}</span></td>
       <td><span class="status-badge ${statusClass[r.status] || ''}">${r.status}</span></td>
       <td style="color:var(--text-muted);font-size:.78rem;white-space:nowrap">${r.date}</td>
