@@ -726,49 +726,6 @@ function renderTopicsScreen() {
       : EMPTY('لا توجد بيانات شكاوى حتى الآن');
   }
 
-  /* ── الطلبات الأكثر تكراراً ── */
-  const reqs = document.getElementById('topicsRequestsList');
-  if (reqs) {
-    reqs.innerHTML = sortedReq.length
-      ? sortedReq.map(([name, count]) => `
-          <div class="topic-row">
-            <div class="topic-row-header"><span class="topic-name">${name}</span><span class="topic-count" style="color:var(--green)">${count} طلب</span></div>
-            <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:${Math.round(count/maxReq*100)}%;background:var(--green)"></div></div>
-          </div>`).join('')
-      : EMPTY('لا توجد بيانات طلبات حتى الآن');
-  }
-
-  /* ── مقارنة الشكاوى والطلبات ── */
-  const cmpEl = document.getElementById('topicsCompareList');
-  if (cmpEl) {
-    const allTopics = [...new Set([...Object.keys(cmpMap), ...Object.keys(reqMap)])]
-      .sort((a, b) => ((cmpMap[b]||0) + (reqMap[b]||0)) - ((cmpMap[a]||0) + (reqMap[a]||0)))
-      .slice(0, 6);
-    if (!allTopics.length) {
-      cmpEl.innerHTML = EMPTY('لا توجد بيانات مقارنة حتى الآن');
-    } else {
-      const maxAll = Math.max(...allTopics.map(t => Math.max(cmpMap[t]||0, reqMap[t]||0)));
-      cmpEl.innerHTML =
-        `<div class="cmp-legend"><span class="cmp-dot complaints"></span>شكاوى<span class="cmp-dot requests" style="margin-right:16px"></span>طلبات</div>` +
-        allTopics.map(t => {
-          const cc = cmpMap[t] || 0;
-          const rc = reqMap[t] || 0;
-          return `<div class="cmp-row">
-            <div class="cmp-row-name">${t}</div>
-            <div class="cmp-bars">
-              <div class="cmp-bar-line">
-                <div class="cmp-bar-wrap"><div class="cmp-bar-fill complaints" style="width:${Math.round(cc/maxAll*100)}%"></div></div>
-                <span class="cmp-count complaints">${cc} شكوى</span>
-              </div>
-              <div class="cmp-bar-line">
-                <div class="cmp-bar-wrap"><div class="cmp-bar-fill requests" style="width:${Math.round(rc/maxAll*100)}%"></div></div>
-                <span class="cmp-count requests">${rc} طلب</span>
-              </div>
-            </div>
-          </div>`;
-        }).join('');
-    }
-  }
 
   /* ── المواضيع الأكثر تصاعداً في الشكاوى ── */
   const rising = document.getElementById('topicsRisingList');
