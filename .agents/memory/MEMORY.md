@@ -1,1 +1,2 @@
 - [Vite base-path script src](vite-base-script-src.md) — public/ assets must use relative `./` path in HTML, not absolute `/` path, when Vite base is not `/`
+- [Vite public dir JS not served](vite-public-js-not-served.md) — .js in public/ gets SPA HTML fallback in dev; inline or use src/ instead.
