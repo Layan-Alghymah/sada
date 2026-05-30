@@ -1,0 +1,1 @@
+- [Vite base-path script src](vite-base-script-src.md) — public/ assets must use relative `./` path in HTML, not absolute `/` path, when Vite base is not `/`
