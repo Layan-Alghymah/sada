@@ -541,11 +541,21 @@ function analyzeText(text) {
   return { sentiment, confidence:Math.round(confidence), topic, priority, keywords, template:templates[sentiment] };
 }
 
+/* Generate next complaint ID based on current dataset length */
+function generateComplaintId() {
+  const next = COMPLAINTS.length + 1;
+  return `SDA-${String(next).padStart(3,'0')}`;
+}
+
 document.addEventListener('click', function(e) {
   if (e.target.id==='analyzeBtn' || e.target.closest('#analyzeBtn')) {
     const text = document.getElementById('complaintTextarea')?.value.trim();
     if (!text) { showToast('الرجاء إدخال نص الشكوى أولاً'); return; }
     const r = analyzeText(text);
+    const autoId = generateComplaintId();
+    /* Show generated ID in header */
+    const idEl = document.getElementById('resultAutoId');
+    if (idEl) idEl.innerHTML = `<span class="row-id">${autoId}</span><span style="font-size:.73rem;color:var(--text-muted);margin-right:6px;">رقم مُولَّد تلقائياً</span>`;
     document.getElementById('resultConfidence').textContent = `دقة التحليل: ${r.confidence}%`;
     document.getElementById('resultSentiment').innerHTML = sentimentBadge(r.sentiment);
     document.getElementById('resultTopic').textContent = r.topic;
@@ -785,18 +795,13 @@ function renderInboxTable() {
   if(!tbody) return;
 
   if(total===0){
-    const colCount=8;
-    const isAlertFilter=!!activeAlertFilters;
-    tbody.innerHTML=`<tr><td colspan="${colCount}" style="text-align:center;padding:36px 20px;">
+    tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:40px 20px;">
       <div style="display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--text-muted);">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36" style="opacity:.4"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-        <strong style="font-size:.9rem;color:var(--text);">لا توجد شكاوى مطابقة للفلاتر الحالية</strong>
-        ${isAlertFilter?`<span style="font-size:.8rem;">جرّب <button onclick="clearInboxFilters()" style="color:var(--green);background:none;border:none;cursor:pointer;font-weight:700;font-family:inherit;font-size:.8rem;text-decoration:underline;">مسح الفلاتر</button> أو تعديل معايير البحث</span>`:''}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="40" height="40" style="opacity:.35"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <strong style="font-size:.88rem;color:var(--text-mid);">لا توجد شكاوى مطابقة للفلاتر الحالية</strong>
+        <button onclick="clearInboxFilters()" style="margin-top:4px;font-size:.8rem;color:var(--green);background:none;border:1px solid var(--green);border-radius:20px;padding:4px 14px;cursor:pointer;font-family:inherit;font-weight:600;">مسح جميع الفلاتر</button>
       </div>
     </td></tr>`;
-    /* Update banner count if visible */
-    const countEl=document.getElementById('inboxAlertCount');
-    if(countEl&&activeAlertFilters) countEl.textContent='لا توجد شكاوى مطابقة للتنبيه المحدد';
     renderPagination(0,1);
     return;
   }
