@@ -321,6 +321,84 @@ ul { list-style: none; padding: 0; margin: 0; }
 .user-name { font-size: .8rem; font-weight: 600; color: var(--text); }
 .user-role { font-size: .68rem; color: var(--text-muted); }
 
+/* ===== BELL ALERTS ===== */
+.bell-wrap { position: relative; }
+.bell-btn {
+  position: relative; width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-mid); transition: all .15s; font-family: inherit;
+}
+.bell-btn:hover { border-color: var(--green); color: var(--green); background: var(--green-tint); }
+.bell-badge-count {
+  position: absolute; top: -4px; left: -4px;
+  background: var(--negative); color: white;
+  font-size: .62rem; font-weight: 700; border-radius: 20px;
+  min-width: 17px; height: 17px; display: flex; align-items: center; justify-content: center;
+  padding: 0 4px; border: 2px solid var(--white);
+}
+.bell-dropdown {
+  display: none; position: absolute; top: calc(100% + 10px); left: 0;
+  width: 340px; background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: 0 8px 32px rgba(0,0,0,.12);
+  z-index: 200; overflow: hidden;
+  transform: translateY(-6px); opacity: 0; transition: transform .18s, opacity .18s;
+}
+.bell-dropdown.open {
+  display: block; transform: translateY(0); opacity: 1;
+}
+.bell-dd-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px 10px; border-bottom: 1px solid var(--border);
+}
+.bell-dd-title { font-size: .84rem; font-weight: 700; color: var(--obsidian); }
+.bell-dd-badge {
+  background: var(--negative); color: white; font-size: .68rem; font-weight: 700;
+  padding: 2px 7px; border-radius: 20px;
+}
+.bell-alert-item {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  border-right: 3px solid transparent; transition: background .12s;
+}
+.bell-alert-item:last-child { border-bottom: none; }
+.bell-alert-item:hover { background: var(--bg); }
+.bell-alert-item.sev-critical { border-right-color: var(--negative); }
+.bell-alert-item.sev-medium   { border-right-color: var(--marigold); }
+.bell-alert-item.sev-low      { border-right-color: #A0AEC0; }
+.bell-alert-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.bell-alert-time { font-size: .7rem; color: var(--text-muted); }
+.bell-alert-title { font-size: .83rem; font-weight: 700; color: var(--obsidian); margin-bottom: 4px; }
+.bell-alert-desc { font-size: .76rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 8px; }
+.bell-alert-link {
+  font-size: .76rem; font-weight: 600; color: var(--green); background: none;
+  border: none; cursor: pointer; padding: 0; font-family: inherit;
+  text-decoration: underline; text-underline-offset: 2px;
+}
+.bell-alert-link:hover { color: var(--green-dark, #003329); }
+
+/* ===== INBOX ALERT BANNER ===== */
+.inbox-alert-banner {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--green-tint); border: 1px solid #A7DDD8;
+  border-radius: var(--radius-sm); padding: 10px 16px;
+  font-size: .84rem; font-weight: 600; color: #004D40;
+  margin-bottom: 10px;
+}
+
+/* ===== INBOX FILTER CHIPS ===== */
+.inbox-chips-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.filter-chip {
+  display: inline-flex; align-items: center; padding: 4px 12px;
+  background: var(--green-tint); border: 1px solid #A7DDD8;
+  border-radius: 20px; font-size: .76rem; font-weight: 600; color: var(--green);
+}
+.clear-filters-btn {
+  padding: 4px 14px; border-radius: 20px; font-size: .76rem; font-weight: 600;
+  background: var(--negative-bg); border: 1px solid #FEB2B2; color: var(--negative);
+  cursor: pointer; font-family: inherit; transition: all .15s;
+}
+.clear-filters-btn:hover { background: #FED7D7; }
+
 /* ===== SCREENS ===== */
 .screen { display: none; padding: 24px; }
 .screen.active { display: block; }

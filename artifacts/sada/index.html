@@ -435,20 +435,6 @@
               ></span>
               <span>الموضوعات المتكررة</span>
             </a>
-            <a class="nav-item" data-screen="alerts" href="#">
-              <span class="nav-icon"
-                ><svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                  <path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg
-              ></span>
-              <span>التنبيهات</span>
-              <span class="nav-badge">3</span>
-            </a>
             <a class="nav-item" data-screen="report" href="#">
               <span class="nav-icon"
                 ><svg
@@ -479,26 +465,6 @@
               ></span>
               <span>سجل الشكاوى</span>
               <span class="nav-badge">52</span>
-            </a>
-            <a
-              class="nav-item"
-              data-screen="detail"
-              href="#"
-              id="navDetail"
-              style="display: none"
-            >
-              <span class="nav-icon"
-                ><svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" /></svg
-              ></span>
-              <span>تفاصيل شكوى</span>
             </a>
             <a class="nav-item" data-screen="permissions" href="#">
               <span class="nav-icon"
@@ -547,6 +513,46 @@
             <div class="header-title" id="header-title">لوحة التحكم</div>
             <div class="header-actions">
               <div class="header-date" id="header-date"></div>
+              <!-- Bell Alerts -->
+              <div class="bell-wrap no-print" id="bellWrap">
+                <button class="bell-btn" id="bellBtn" onclick="toggleBellDropdown()" title="التنبيهات" aria-label="التنبيهات">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                  <span class="bell-badge-count">3</span>
+                </button>
+                <div class="bell-dropdown" id="bellDropdown">
+                  <div class="bell-dd-header">
+                    <span class="bell-dd-title">التنبيهات النشطة</span>
+                    <span class="bell-dd-badge">3</span>
+                  </div>
+                  <div class="bell-alert-item sev-critical">
+                    <div class="bell-alert-top">
+                      <span class="alert-sev critical">حرج</span>
+                      <span class="bell-alert-time">اليوم — 09:14 ص</span>
+                    </div>
+                    <div class="bell-alert-title">ارتفاع شكاوى الإنارة بنسبة 45% خلال أسبوع</div>
+                    <div class="bell-alert-desc">تضاعفت شكاوى الإنارة المعطلة في أحياء منطقة الحدود الشمالية خلال الأسبوع الماضي.</div>
+                    <button class="bell-alert-link" onclick="openAlertInbox(0)">عرض الشكاوى المرتبطة ←</button>
+                  </div>
+                  <div class="bell-alert-item sev-medium">
+                    <div class="bell-alert-top">
+                      <span class="alert-sev medium">متوسط</span>
+                      <span class="bell-alert-time">أمس — 04:32 م</span>
+                    </div>
+                    <div class="bell-alert-title">تكرار شكاوى النظافة في حي الروضة، عرعر</div>
+                    <div class="bell-alert-desc">رصد النظام تركزاً غير عادي لشكاوى نظافة الأحياء في حي الروضة بعرعر.</div>
+                    <button class="bell-alert-link" onclick="openAlertInbox(1)">عرض الشكاوى المرتبطة ←</button>
+                  </div>
+                  <div class="bell-alert-item sev-low">
+                    <div class="bell-alert-top">
+                      <span class="alert-sev low">منخفض</span>
+                      <span class="bell-alert-time">26/05/2026 — 11:00 ص</span>
+                    </div>
+                    <div class="bell-alert-title">تصاعد الشكاوى السلبية حول الخدمات الإلكترونية</div>
+                    <div class="bell-alert-desc">لوحظ ارتفاع نسبي في الشكاوى المتعلقة بصعوبة الوصول إلى البوابة الإلكترونية.</div>
+                    <button class="bell-alert-link" onclick="openAlertInbox(2)">عرض الشكاوى المرتبطة ←</button>
+                  </div>
+                </div>
+              </div>
               <div class="user-chip">
                 <div class="user-avatar">م.أ</div>
                 <div class="user-info">
@@ -1276,6 +1282,11 @@
 
           <!-- Inbox -->
           <main class="screen" id="screen-inbox">
+            <div id="inboxAlertBanner" class="inbox-alert-banner" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span id="inboxAlertCount"></span>
+            </div>
+            <div id="inboxFilterChips" class="inbox-chips-row"></div>
             <div class="card">
               <div class="filters-bar">
                 <input

@@ -1,0 +1,154 @@
+Modify the existing Sada project navigation and alert interactions.
+
+Do NOT rebuild the app.
+Do NOT change the brand identity.
+Do NOT remove existing data.
+Do NOT add backend.
+
+==================================================
+MAIN NAVIGATION FIX
+==================================================
+
+The sidebar should contain only main admin modules.
+
+Remove these items from the sidebar:
+- التنبيهات
+- تفاصيل شكوى
+
+They should NOT appear as primary sidebar pages.
+
+The sidebar should include only:
+1. لوحة التحكم
+2. استيراد الشكاوى
+3. تحليل المشاعر
+4. الاتجاهات الزمنية
+5. الموضوعات المتكررة
+6. تقرير الإدارة
+7. سجل الشكاوى
+8. الصلاحيات والتصفية
+
+==================================================
+ALERTS PLACEMENT
+==================================================
+
+Move alerts access to the top header instead of sidebar.
+
+Add an alert bell icon in the topbar/header.
+- Show badge count: 3
+- On click, open a dropdown/panel with the 3 active alerts.
+- Each alert item should include:
+  - Severity badge: حرج / متوسط / منخفض
+  - Title
+  - Short description
+  - Time
+  - Button/link: عرض الشكاوى المرتبطة
+
+==================================================
+ALERT CLICK BEHAVIOR
+==================================================
+
+When the user clicks an alert or "عرض الشكاوى المرتبطة":
+
+Navigate to:
+"سجل الشكاوى"
+
+And automatically apply filters based on the alert.
+
+Examples:
+
+Alert 1:
+"ارتفاع شكاوى الإنارة بنسبة 45% خلال أسبوع"
+- Navigate to complaint log
+- Apply filters:
+  topic = إنارة الشوارع
+  priority = حرج
+
+Alert 2:
+"تكرار شكاوى النظافة في حي الروضة، عرعر"
+- Navigate to complaint log
+- Apply filters:
+  topic = النظافة
+  district = حي الروضة
+  city = عرعر
+  priority = متوسط
+
+Alert 3:
+"تصاعد الشكاوى السلبية حول الخدمات الإلكترونية"
+- Navigate to complaint log
+- Apply filters:
+  topic = الخدمات الإلكترونية
+  sentiment = سلبية
+  priority = منخفض
+
+The complaint log should visually show active filter chips at the top:
+- إنارة الشوارع
+- حرج
+- حي الروضة
+- سلبية
+etc.
+
+Add a clear button:
+"مسح الفلاتر"
+
+==================================================
+COMPLAINT DETAILS BEHAVIOR
+==================================================
+
+"تفاصيل شكوى" should not be a standalone sidebar item.
+
+It should only open when:
+- User clicks a row in "سجل الشكاوى"
+- User clicks "عرض التفاصيل"
+
+Behavior:
+- Either open as a modal
+OR
+- Navigate to an internal details view with a back button:
+  "العودة إلى سجل الشكاوى"
+
+Do not expose it in the sidebar.
+
+==================================================
+COMPLAINT LOG IMPROVEMENT
+==================================================
+
+Ensure "سجل الشكاوى" supports filters:
+- المشاعر
+- الموضوع
+- الأولوية
+- المدينة / الحي
+- الحالة
+- البحث النصي
+
+When opened from an alert, filters should already be applied.
+
+Show a small result summary:
+"تم عرض 12 شكوى مرتبطة بالتنبيه المحدد"
+
+==================================================
+TOPBAR DESIGN
+==================================================
+
+Add topbar icons:
+- Bell icon for alerts
+- User chip
+- Date
+
+Keep the layout RTL.
+Keep icons consistent with the current design.
+
+==================================================
+FINAL CHECK
+==================================================
+
+Verify:
+1. التنبيهات removed from sidebar.
+2. تفاصيل شكوى removed from sidebar.
+3. Bell icon appears in topbar.
+4. Clicking bell shows alerts panel.
+5. Clicking critical alert opens complaint log with correct filters.
+6. Clicking medium alert opens complaint log with correct filters.
+7. Clicking low alert opens complaint log with correct filters.
+8. Complaint details opens only from complaint log.
+9. Back button works.
+10. No broken navigation items remain.

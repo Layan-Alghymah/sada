@@ -98,9 +98,27 @@ const RISING_TOPICS = [
 ];
 
 const ALERTS_DATA = [
-  { severity:"critical", title:"ارتفاع شكاوى الإنارة بنسبة 45% خلال أسبوع", desc:"تضاعفت شكاوى الإنارة المعطلة في أحياء منطقة الحدود الشمالية خلال الأسبوع الماضي بشكل غير مسبوق، ولا سيما في أحياء عرعر ورفحاء.", date:"اليوم — 09:14 ص" },
-  { severity:"medium", title:"تكرار شكاوى النظافة في حي الروضة، عرعر", desc:"رصد النظام تركزاً غير عادي لشكاوى نظافة الأحياء في حي الروضة بعرعر خلال الأسبوعين الماضيين مع تكرار لنفس الموقع الجغرافي.", date:"أمس — 04:32 م" },
-  { severity:"low", title:"تصاعد الشكاوى السلبية حول الخدمات الإلكترونية", desc:"لوحظ ارتفاع نسبي في الشكاوى المتعلقة بصعوبة الوصول إلى البوابة الإلكترونية للإمارة وخاصة في ساعات الذروة.", date:"26/05/2026 — 11:00 ص" }
+  {
+    severity:"critical",
+    title:"ارتفاع شكاوى الإنارة بنسبة 45% خلال أسبوع",
+    desc:"تضاعفت شكاوى الإنارة المعطلة في أحياء منطقة الحدود الشمالية خلال الأسبوع الماضي بشكل غير مسبوق، ولا سيما في أحياء عرعر ورفحاء.",
+    date:"اليوم — 09:14 ص",
+    filters:{ topic:'إنارة الشوارع', priority:'high' }
+  },
+  {
+    severity:"medium",
+    title:"تكرار شكاوى النظافة في حي الروضة، عرعر",
+    desc:"رصد النظام تركزاً غير عادي لشكاوى نظافة الأحياء في حي الروضة بعرعر خلال الأسبوعين الماضيين مع تكرار لنفس الموقع الجغرافي.",
+    date:"أمس — 04:32 م",
+    filters:{ topic:'نظافة الأحياء', district:'حي الروضة', city:'عرعر', priority:'medium' }
+  },
+  {
+    severity:"low",
+    title:"تصاعد الشكاوى السلبية حول الخدمات الإلكترونية",
+    desc:"لوحظ ارتفاع نسبي في الشكاوى المتعلقة بصعوبة الوصول إلى البوابة الإلكترونية للإمارة وخاصة في ساعات الذروة.",
+    date:"26/05/2026 — 11:00 ص",
+    filters:{ topic:'خدمات إلكترونية', sentiment:'negative', priority:'low' }
+  }
 ];
 
 /* ===== PAGE NAVIGATION ===== */
@@ -462,6 +480,9 @@ function renderAlertsScreen() {
 let inboxPage=1;
 const PAGE_SIZE=10;
 
+/* Active alert filters (set when navigating from bell dropdown) */
+let activeAlertFilters = null;
+
 function getFilteredComplaints() {
   const search   = (document.getElementById('searchInput')?.value||'').trim().toLowerCase();
   const sentiment= document.getElementById('filterSentiment')?.value||'';
@@ -470,10 +491,12 @@ function getFilteredComplaints() {
   const status   = document.getElementById('filterStatus')?.value||'';
   return COMPLAINTS.filter(c=>{
     if(sentiment&&c.sentiment!==sentiment) return false;
-    if(topic&&c.topic!==topic) return false;
+    if(topic&&!c.topic.includes(topic)) return false;
     if(priority&&c.priority!==priority) return false;
     if(status&&c.status!==status) return false;
     if(search&&!c.text.toLowerCase().includes(search)&&!c.id.toLowerCase().includes(search)) return false;
+    if(activeAlertFilters?.district&&!(c.district||'').includes(activeAlertFilters.district)) return false;
+    if(activeAlertFilters?.city&&!(c.district||'').includes(activeAlertFilters.city)) return false;
     return true;
   });
 }
@@ -493,6 +516,76 @@ function renderInboxScreen() {
   renderInboxTable();
   bindInboxFilters();
 }
+
+/* ===== BELL DROPDOWN ===== */
+window.toggleBellDropdown = function() {
+  document.getElementById('bellDropdown')?.classList.toggle('open');
+};
+function closeBellDropdown() {
+  document.getElementById('bellDropdown')?.classList.remove('open');
+}
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('#bellWrap')) closeBellDropdown();
+}, true);
+
+/* ===== OPEN INBOX FROM ALERT ===== */
+window.openAlertInbox = function(idx) {
+  const alert = ALERTS_DATA[idx];
+  if (!alert) return;
+  activeAlertFilters = alert.filters;
+  // Reset all visible filters
+  ['searchInput','filterSentiment','filterTopic','filterPriority','filterStatus'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  // Set matching selects
+  if (alert.filters.sentiment) { const el=document.getElementById('filterSentiment'); if(el) el.value=alert.filters.sentiment; }
+  if (alert.filters.topic)     { const el=document.getElementById('filterTopic');     if(el) el.value=alert.filters.topic; }
+  if (alert.filters.priority)  { const el=document.getElementById('filterPriority');  if(el) el.value=alert.filters.priority; }
+  closeBellDropdown();
+  inboxPage = 1;
+  navigateTo('inbox');
+  // Banner + chips (DOM ready after navigateTo)
+  const count = getFilteredComplaints().length;
+  const banner = document.getElementById('inboxAlertBanner');
+  const countEl = document.getElementById('inboxAlertCount');
+  if (banner) banner.style.display = 'flex';
+  if (countEl) countEl.textContent = `تم عرض ${count} شكوى مرتبطة بالتنبيه المحدد`;
+  renderActiveFilterChips(alert.filters);
+};
+
+function renderActiveFilterChips(filters) {
+  const container = document.getElementById('inboxFilterChips');
+  if (!container) return;
+  const chips = [];
+  if (filters.topic)     chips.push(filters.topic);
+  if (filters.district)  chips.push(filters.district);
+  if (filters.city)      chips.push(filters.city);
+  if (filters.priority) {
+    const lbl = filters.priority==='high'?'أولوية عالية':filters.priority==='medium'?'أولوية متوسطة':'أولوية منخفضة';
+    chips.push(lbl);
+  }
+  if (filters.sentiment) {
+    const lbl = filters.sentiment==='positive'?'إيجابية':filters.sentiment==='negative'?'سلبية':'محايدة';
+    chips.push(lbl);
+  }
+  container.innerHTML = chips.map(c=>`<span class="filter-chip">${c}</span>`).join('') +
+    `<button class="clear-filters-btn" onclick="clearInboxFilters()">مسح الفلاتر</button>`;
+}
+
+window.clearInboxFilters = function() {
+  activeAlertFilters = null;
+  ['searchInput','filterSentiment','filterTopic','filterPriority','filterStatus'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const banner = document.getElementById('inboxAlertBanner');
+  if (banner) banner.style.display = 'none';
+  const chips = document.getElementById('inboxFilterChips');
+  if (chips) chips.innerHTML = '';
+  inboxPage = 1;
+  renderInboxTable();
+};
 
 function renderInboxTable() {
   const filtered=getFilteredComplaints();
