@@ -638,7 +638,7 @@
                   <polyline points="22,6 12,13 2,6" /></svg
               ></span>
               <span>سجل الشكاوى</span>
-              <span class="nav-badge">82</span>
+              <span class="nav-badge" id="navInboxBadge">82</span>
             </a>
             <a class="nav-item" data-screen="requests" href="#">
               <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
@@ -749,7 +749,7 @@
                 </div>
                 <div class="kpi-content">
                   <div class="kpi-label">إجمالي الشكاوى هذا الشهر</div>
-                  <div class="kpi-value">1,247</div>
+                  <div class="kpi-value" id="kpiTotalComplaints">1,247</div>
                   <div class="kpi-delta positive">+12.3% عن الشهر الماضي</div>
                 </div>
               </div>
@@ -769,7 +769,7 @@
                 </div>
                 <div class="kpi-content">
                   <div class="kpi-label">مشاعر إيجابية</div>
-                  <div class="kpi-value">42%</div>
+                  <div class="kpi-value" id="kpiPositivePct">42%</div>
                   <div class="kpi-delta positive">+5.1% تحسن ملحوظ</div>
                 </div>
               </div>
@@ -791,7 +791,7 @@
                 </div>
                 <div class="kpi-content">
                   <div class="kpi-label">مشاعر سلبية</div>
-                  <div class="kpi-value">31%</div>
+                  <div class="kpi-value" id="kpiNegativePct">31%</div>
                   <div class="kpi-delta down">-2.8% انخفاض إيجابي</div>
                 </div>
               </div>
@@ -812,7 +812,7 @@
                 </div>
                 <div class="kpi-content">
                   <div class="kpi-label">الشكاوى الحرجة</div>
-                  <div class="kpi-value">38</div>
+                  <div class="kpi-value" id="kpiCriticalCount">38</div>
                   <div class="kpi-delta down">+6 هذا الأسبوع</div>
                 </div>
               </div>
@@ -854,7 +854,7 @@
                 </div>
                 <div class="kpi-content">
                   <div class="kpi-label">الشكاوى</div>
-                  <div class="kpi-value">82</div>
+                  <div class="kpi-value" id="kpiComplaintsCount">82</div>
                   <div class="kpi-delta down">السجل المحلل الكامل</div>
                 </div>
               </div>
@@ -1046,6 +1046,22 @@
                     <div class="import-stat"><span class="is-val neg" id="importSkipped">0</span><span class="is-label">سجلات مستبعدة</span></div>
                   </div>
                   <div id="importColsDetected" class="import-detected-cols"></div>
+
+                  <!-- Bulk AI Analysis -->
+                  <div id="importAiActions" style="display:none;margin:14px 0 0">
+                    <button class="btn btn-primary" id="bulkAnalyzeBtn" onclick="bulkAnalyzeImported()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                      تحليل بالذكاء الاصطناعي
+                    </button>
+                    <div id="bulkProgress" style="display:none;margin-top:12px">
+                      <div id="bulkProgressText" style="font-size:.83rem;color:var(--text-muted);margin-bottom:6px">جارٍ التحليل…</div>
+                      <div style="background:var(--border);border-radius:8px;height:8px;overflow:hidden">
+                        <div id="bulkProgressBar" style="background:var(--green);height:100%;width:0%;transition:width .4s ease"></div>
+                      </div>
+                    </div>
+                    <div id="bulkAnalysisSummary" style="display:none;margin-top:10px"></div>
+                  </div>
+
                   <div class="table-wrap" style="margin-top:16px">
                     <table class="data-table">
                       <thead>
@@ -1056,6 +1072,8 @@
                           <th>الحي</th>
                           <th>التاريخ</th>
                           <th>الحالة</th>
+                          <th>المشاعر</th>
+                          <th>الأولوية</th>
                         </tr>
                       </thead>
                       <tbody id="importTableBody"></tbody>
@@ -2005,6 +2023,7 @@ function initAdmin() {
   if (adminInited) return;
   adminInited = true;
   setHeaderDate();
+  computeDashboardKPIs();
   renderRecentTable();
   renderSentimentChart();
   renderTopicChart();
@@ -2180,6 +2199,9 @@ function showImportValidation(type, msg) {
   </div>`;
 }
 
+/* Stores rows parsed from the last import for bulk AI analysis */
+let importedRows = [];
+
 function processImportFile(file) {
   const validTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
     'application/vnd.ms-excel','text/csv','application/csv'];
@@ -2240,9 +2262,10 @@ function processImportFile(file) {
         const district = resolved.district ? String(row[resolved.district]||'').trim() || 'غير محدد' : 'غير محدد';
         const date     = resolved.date     ? String(row[resolved.date]||'').trim()     || '—'        : '—';
         const status   = resolved.status   ? String(row[resolved.status]||'').trim()   || 'مفتوحة'   : 'مفتوحة';
-        parsed.push({ id, text, topic, district, date, status });
+        parsed.push({ id, text, topic, district, date, status, sentiment: null, priority: null });
         counter++;
       }
+      importedRows = parsed;
 
       /* Detected columns list */
       const detectedCols = Object.entries(resolved)
@@ -2262,20 +2285,30 @@ function processImportFile(file) {
         (missingCols ? `<div class="import-missing-cols">أعمدة غير موجودة (ستُترك فارغة): ${missingCols}</div>` : '');
 
       const tbody = document.getElementById('importTableBody');
-      tbody.innerHTML = parsed.slice(0,15).map(c=>`
-        <tr>
+      tbody.innerHTML = parsed.slice(0,15).map((c,i)=>`
+        <tr data-import-idx="${i}">
           <td><span class="row-id">${c.id}</span></td>
           <td><span class="complaint-excerpt">${c.text.slice(0,70)}${c.text.length>70?'…':''}</span></td>
           <td>${c.topic}</td>
           <td>${c.district}</td>
           <td>${c.date}</td>
           <td>${statusBadge(c.status)}</td>
+          <td class="ai-result-cell" style="color:var(--text-muted);font-size:.78rem">—</td>
+          <td class="ai-result-cell" style="color:var(--text-muted);font-size:.78rem">—</td>
         </tr>`).join('');
 
       const result = document.getElementById('importResult');
       result.style.display = 'block';
       document.getElementById('importResultBadge').textContent = skipped===0 ? 'مكتمل' : 'مكتمل مع تحذيرات';
       document.getElementById('importResultBadge').className = `badge ${skipped===0?'positive':'neutral'}`;
+      /* Reset bulk analysis UI */
+      document.getElementById('bulkProgress').style.display = 'none';
+      document.getElementById('bulkAnalysisSummary').style.display = 'none';
+      document.getElementById('bulkProgressBar').style.width = '0%';
+      const bulkBtn = document.getElementById('bulkAnalyzeBtn');
+      bulkBtn.disabled = false;
+      bulkBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> تحليل بالذكاء الاصطناعي';
+      document.getElementById('importAiActions').style.display = 'block';
       result.scrollIntoView({ behavior:'smooth', block:'nearest' });
 
       showImportValidation('success',
@@ -2289,19 +2322,23 @@ function processImportFile(file) {
 }
 
 window.simulateImport = function() {
+  const sample = COMPLAINTS.slice(0,10);
+  importedRows = sample.map(c => ({ id:c.id, text:c.text, topic:c.topic, district:c.district||'—', date:formatDate(c.date), status:c.status, sentiment:null, priority:null }));
   const tbody = document.getElementById('importTableBody');
-  tbody.innerHTML = COMPLAINTS.slice(0,10).map(c=>`
-    <tr>
+  tbody.innerHTML = sample.map((c,i)=>`
+    <tr data-import-idx="${i}">
       <td><span class="row-id">${c.id}</span></td>
       <td><span class="complaint-excerpt">${c.text.slice(0,70)}…</span></td>
       <td>${c.topic}</td>
       <td>${c.district||'—'}</td>
       <td>${formatDate(c.date)}</td>
       <td>${statusBadge(c.status)}</td>
+      <td class="ai-result-cell" style="color:var(--text-muted);font-size:.78rem">—</td>
+      <td class="ai-result-cell" style="color:var(--text-muted);font-size:.78rem">—</td>
     </tr>`).join('');
-  document.getElementById('importTotal').textContent   = '52';
-  document.getElementById('importValid').textContent   = '49';
-  document.getElementById('importSkipped').textContent = '3';
+  document.getElementById('importTotal').textContent   = COMPLAINTS.length;
+  document.getElementById('importValid').textContent   = COMPLAINTS.length;
+  document.getElementById('importSkipped').textContent = '0';
   document.getElementById('importColsDetected').innerHTML =
     `<div class="import-detected-row"><strong>أعمدة تم رصدها:</strong>
       <span class="import-detected-chip">نص الشكوى</span>
@@ -2313,11 +2350,127 @@ window.simulateImport = function() {
     </div>`;
   document.getElementById('importResultBadge').textContent = 'مكتمل';
   document.getElementById('importResultBadge').className = 'badge positive';
+  /* Reset bulk analysis UI */
+  document.getElementById('bulkProgress').style.display = 'none';
+  document.getElementById('bulkAnalysisSummary').style.display = 'none';
+  document.getElementById('bulkProgressBar').style.width = '0%';
+  const bulkBtn = document.getElementById('bulkAnalyzeBtn');
+  bulkBtn.disabled = false;
+  bulkBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> تحليل بالذكاء الاصطناعي';
+  document.getElementById('importAiActions').style.display = 'block';
   const result = document.getElementById('importResult');
   result.style.display = 'block';
   result.scrollIntoView({ behavior:'smooth', block:'nearest' });
-  showImportValidation('success', 'تم تحميل البيانات التجريبية بنجاح (52 سجل)');
+  showImportValidation('success', `تم تحميل البيانات التجريبية بنجاح (${COMPLAINTS.length} سجل)`);
 };
+
+/* ===== BULK AI ANALYSIS (IMPORT SCREEN) ===== */
+window.bulkAnalyzeImported = async function() {
+  const visibleRows = importedRows.slice(0, 15); // max rows shown in table
+  if (!visibleRows.length) { showToast('لا توجد بيانات للتحليل'); return; }
+
+  const btn          = document.getElementById('bulkAnalyzeBtn');
+  const progressWrap = document.getElementById('bulkProgress');
+  const progressBar  = document.getElementById('bulkProgressBar');
+  const progressText = document.getElementById('bulkProgressText');
+  const summary      = document.getElementById('bulkAnalysisSummary');
+  const tbody        = document.getElementById('importTableBody');
+
+  btn.disabled = true;
+  progressWrap.style.display = 'block';
+  summary.style.display = 'none';
+
+  const priorityMap = { 'حرج':'high', 'متوسط':'medium', 'منخفض':'low' };
+  const counts = { positive:0, negative:0, neutral:0, critical:0 };
+  const trs = tbody.querySelectorAll('tr');
+  const total = Math.min(visibleRows.length, trs.length);
+
+  for (let i = 0; i < total; i++) {
+    progressText.textContent = `جارٍ التحليل: ${i + 1} / ${total}`;
+    progressBar.style.width  = `${Math.round((i / total) * 100)}%`;
+
+    const row = visibleRows[i];
+    let sentiment = 'neutral', priorityEn = 'low';
+
+    try {
+      if (typeof window.__analyzeSentimentAI === 'function') {
+        const ai = await window.__analyzeSentimentAI(row.text);
+        sentiment  = ai.sentiment;
+        priorityEn = priorityMap[ai.priority] || 'low';
+        if (ai.topics && ai.topics[0]) row.topic = ai.topics[0];
+      } else {
+        if (i === 0) showToast('تحليل محلي — وحدة Azure لم تُحمَّل (أعد تحميل الصفحة)');
+        const r = analyzeText(row.text);
+        sentiment  = r.sentiment;
+        priorityEn = r.priority;
+      }
+    } catch {
+      const r = analyzeText(row.text);
+      sentiment  = r.sentiment;
+      priorityEn = r.priority;
+    }
+
+    row.sentiment = sentiment;
+    row.priority  = priorityEn;
+    counts[sentiment]++;
+    if (priorityEn === 'high') counts.critical++;
+
+    /* Update the two AI result cells in this table row */
+    const tr = trs[i];
+    if (tr) {
+      const cells = tr.querySelectorAll('.ai-result-cell');
+      if (cells[0]) cells[0].innerHTML = sentimentBadge(sentiment);
+      if (cells[1]) cells[1].innerHTML = priorityBadge(priorityEn);
+    }
+
+    /* Small pause between calls to avoid rate-limit bursts */
+    if (i < total - 1) await new Promise(res => setTimeout(res, 300));
+  }
+
+  progressBar.style.width  = '100%';
+  progressText.textContent = `اكتمل التحليل: ${total} سجل`;
+
+  summary.style.display = 'block';
+  summary.innerHTML = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center">
+      <span style="font-size:.83rem;color:var(--text-muted);">النتائج:</span>
+      <span class="badge positive">إيجابية: ${counts.positive}</span>
+      <span class="badge negative">سلبية: ${counts.negative}</span>
+      <span class="badge neutral">محايدة: ${counts.neutral}</span>
+      <span class="badge" style="background:#fff3e0;color:#e65100;border:1px solid #ffcc80">حرج: ${counts.critical}</span>
+    </div>`;
+
+  btn.disabled = false;
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> إعادة التحليل';
+
+  /* Refresh dashboard KPIs to include newly analysed data */
+  computeDashboardKPIs(importedRows.filter(r => r.sentiment));
+};
+
+/* ===== DASHBOARD KPI CALCULATOR ===== */
+function computeDashboardKPIs(extra) {
+  /* Merge base dataset with any extra analysed import rows */
+  const all   = [...COMPLAINTS, ...(extra || [])];
+  const total = all.length;
+  if (!total) return;
+
+  const posCount  = all.filter(c => c.sentiment === 'positive').length;
+  const negCount  = all.filter(c => c.sentiment === 'negative').length;
+  const critCount = all.filter(c => c.priority  === 'high').length;
+
+  const posPct = Math.round(posCount / total * 100);
+  const negPct = Math.round(negCount / total * 100);
+
+  const el = id => document.getElementById(id);
+  if (el('kpiTotalComplaints')) el('kpiTotalComplaints').textContent = total.toLocaleString('ar-SA');
+  if (el('kpiPositivePct'))     el('kpiPositivePct').textContent     = posPct + '%';
+  if (el('kpiNegativePct'))     el('kpiNegativePct').textContent     = negPct + '%';
+  if (el('kpiCriticalCount'))   el('kpiCriticalCount').textContent   = critCount;
+  /* Sidebar badge and transaction KPI always reflect the base registry count */
+  const baseCount = COMPLAINTS.length;
+  if (el('navInboxBadge'))      el('navInboxBadge').textContent      = baseCount;
+  if (el('kpiComplaintsCount')) el('kpiComplaintsCount').textContent = baseCount;
+}
 
 /* ===== ANALYZE SCREEN ===== */
 function populateAnalyzeSelect() {
@@ -2376,16 +2529,48 @@ function generateComplaintId() {
   return `SDA-${String(next).padStart(3,'0')}`;
 }
 
-document.addEventListener('click', function(e) {
+document.addEventListener('click', async function(e) {
   if (e.target.id==='analyzeBtn' || e.target.closest('#analyzeBtn')) {
     const text = document.getElementById('complaintTextarea')?.value.trim();
     if (!text) { showToast('الرجاء إدخال نص الشكوى أولاً'); return; }
-    const r = analyzeText(text);
+
+    const btn = document.getElementById('analyzeBtn');
+    const originalHTML = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<span style="font-size:.85rem">جارٍ التحليل…</span>';
+
+    let r;
+    try {
+      if (typeof window.__analyzeSentimentAI === 'function') {
+        const ai = await window.__analyzeSentimentAI(text);
+        const priorityMap = {'حرج':'high','متوسط':'medium','منخفض':'low'};
+        r = {
+          sentiment: ai.sentiment,
+          topic: ai.topics[0] || 'عام',
+          priority: priorityMap[ai.priority] || 'low',
+          keywords: (ai.keywords && ai.keywords.length) ? ai.keywords : ai.topics,
+          template: ai.summary,
+          _source: 'azure',
+        };
+      } else {
+        showToast('تحليل محلي — وحدة Azure لم تُحمَّل بعد (أعد تحميل الصفحة)');
+        r = { ...analyzeText(text), _source: 'local' };
+      }
+    } catch(err) {
+      showToast('فشل الاتصال بـ Azure OpenAI — تم استخدام التحليل المحلي');
+      r = { ...analyzeText(text), _source: 'local' };
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalHTML;
+    }
+
     const autoId = generateComplaintId();
     /* Show generated ID in header */
     const idEl = document.getElementById('resultAutoId');
     if (idEl) idEl.innerHTML = `<span class="row-id">${autoId}</span><span style="font-size:.73rem;color:var(--text-muted);margin-right:6px;">رقم مُولَّد تلقائياً</span>`;
-    document.getElementById('resultConfidence').textContent = `دقة التحليل: ${r.confidence}%`;
+    document.getElementById('resultConfidence').innerHTML = r._source === 'azure'
+      ? '<span style="font-size:.75rem;background:#e8f5e9;color:#2e7d32;padding:3px 10px;border-radius:20px;border:1px solid #a5d6a7">✦ تم التحليل بواسطة Azure AI</span>'
+      : '<span style="font-size:.75rem;background:#f5f5f5;color:#757575;padding:3px 10px;border-radius:20px;border:1px solid #e0e0e0">تحليل محلي</span>';
     document.getElementById('resultSentiment').innerHTML = sentimentBadge(r.sentiment);
     document.getElementById('resultTopic').textContent = r.topic;
     document.getElementById('resultPriority').innerHTML = priorityBadge(r.priority);
@@ -3133,6 +3318,10 @@ function renderRequestsScreen() {
 }
 window.renderRequestsScreen = renderRequestsScreen;
 
+</script>
+<script type="module">
+  import { analyzeSentiment } from './src/lib/azureAI.ts';
+  window.__analyzeSentimentAI = analyzeSentiment;
 </script>
   </body>
 </html>
