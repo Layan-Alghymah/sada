@@ -830,3 +830,25 @@ textarea.field-input { height: auto; padding: 10px 12px; resize: vertical; }
 /* ===== TOAST ===== */
 .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--obsidian); color: var(--white); padding: 11px 22px; border-radius: var(--radius-sm); font-size: .86rem; box-shadow: var(--shadow-md); z-index: 300; opacity: 0; pointer-events: none; transition: opacity .25s; white-space: nowrap; }
 .toast.show { opacity: 1; }
+
+/* ===== REQUESTS MODULE — TYPE BADGES ===== */
+.type-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .74rem; font-weight: 600; white-space: nowrap; }
+.type-badge.complaint   { background: var(--negative-bg); color: var(--negative); }
+.type-badge.request     { background: #EBF4FF; color: #2B6CB0; }
+.type-badge.suggestion  { background: var(--positive-bg); color: var(--positive); }
+.type-badge.inquiry     { background: var(--neutral-bg); color: var(--neutral-c); }
+
+/* ===== REQUESTS MODULE — STATUS BADGES ===== */
+.status-badge.req-new          { background: #EBF4FF; color: #2B6CB0; }
+.status-badge.req-reviewing    { background: var(--marigold-tint); color: #92600A; }
+.status-badge.req-implementing { background: #E9D8FD; color: #6B46C1; }
+.status-badge.req-completed    { background: var(--positive-bg); color: var(--positive); }
+.status-badge.req-closed       { background: var(--neutral-bg); color: var(--neutral-c); }
+
+/* ===== REQUESTS MODULE — KPI & LAYOUT ===== */
+.kpi-icon.kpi-all { background: #EBF4FF; color: #2B6CB0; }
+.kpi-icon.kpi-req { background: #EBF4FF; color: #2B6CB0; }
+.kpi-icon.kpi-sug { background: var(--positive-bg); color: var(--positive); }
+.kpi-icon.kpi-inq { background: var(--neutral-bg); color: var(--neutral-c); }
+.kpi-section-label { font-size: .7rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; margin: 0 0 10px; }
+.hero-note { font-size: .84rem; color: rgba(255,255,255,.6); margin-top: 14px; line-height: 1.6; }

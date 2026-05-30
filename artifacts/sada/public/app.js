@@ -152,29 +152,55 @@ window.doLogin = function(e) {
 };
 
 /* ===== PUBLIC COMPLAINT ===== */
+window.updateFormByType = function() {
+  const type = document.getElementById('pubType').value;
+  const titleEl = document.getElementById('pubTitle');
+  const textEl  = document.getElementById('pubText');
+  const ph = {
+    'شكوى':    { title:'مثال: تعطل إنارة الشارع، تراكم النفايات، كسر الرصيف', text:'صف الشكوى بالتفصيل: ما المشكلة؟ متى بدأت؟ وما تأثيرها على الحي؟' },
+    'طلب':     { title:'مثال: طلب صيانة حديقة، طلب إضافة حاويات، طلب تحسين مرفق', text:'صف الطلب بوضوح: ما الخدمة المطلوبة؟ أين الموقع؟ ما الأسباب الداعية للطلب؟' },
+    'اقتراح':  { title:'مثال: اقتراح زيادة التشجير، اقتراح تطوير التطبيق الإلكتروني', text:'صف اقتراحك: ما الفكرة؟ كيف تفيد الحي أو المدينة؟ ما الخطوات التنفيذية المقترحة؟' },
+    'استفسار': { title:'مثال: الاستفسار عن حالة معاملة، أو متطلبات رخصة بناء', text:'ما الذي تودّ الاستفسار عنه؟ أدخل تفاصيل استفسارك وسيتم الرد في أقرب وقت.' },
+  }[type] || { title:'أدخل عنواناً موجزاً للمعاملة', text:'أدخل التفاصيل الكاملة هنا...' };
+  if (titleEl) titleEl.placeholder = ph.title;
+  if (textEl)  textEl.placeholder  = ph.text;
+};
+
 window.submitComplaint = function(e) {
   e.preventDefault();
   const district = document.getElementById('pubDistrict').value;
-  const topic    = document.getElementById('pubTopic').value;
+  const type     = document.getElementById('pubType').value;
+  const title    = document.getElementById('pubTitle').value.trim();
   const text     = document.getElementById('pubText').value.trim();
   const ack      = document.getElementById('pubAck').checked;
   const err      = document.getElementById('pubError');
-  if (!district) { err.textContent = 'يرجى اختيار الحي.'; return; }
-  if (!topic)    { err.textContent = 'يرجى اختيار نوع الشكوى.'; return; }
-  if (!text)     { err.textContent = 'يرجى كتابة نص الشكوى.'; return; }
+  if (!district) { err.textContent = 'يرجى اختيار المدينة أو الحي.'; return; }
+  if (!type)     { err.textContent = 'يرجى اختيار نوع المعاملة.'; return; }
+  if (!title)    { err.textContent = 'يرجى إدخال عنوان المعاملة.'; return; }
+  if (!text)     { err.textContent = 'يرجى إدخال تفاصيل المعاملة.'; return; }
   if (!ack)      { err.textContent = 'يرجى تأكيد الإقرار بصحة المعلومات.'; return; }
   err.textContent = '';
-  const ref = 'SDA-2026-' + (1800 + Math.floor(Math.random() * 200));
-  document.getElementById('successRef').textContent = 'رقم الشكوى: ' + ref;
+  const codeMap = { 'شكوى':'C', 'طلب':'R', 'اقتراح':'S', 'استفسار':'I' };
+  const code = codeMap[type] || 'X';
+  const num  = String(Math.floor(1000 + Math.random() * 9000));
+  const ref  = 'SDA-' + code + '-' + num;
+  const labels = { 'شكوى':'الشكوى', 'طلب':'الطلب', 'اقتراح':'الاقتراح', 'استفسار':'الاستفسار' };
+  document.getElementById('successRef').textContent = 'رقم المرجع: ' + ref;
+  const labelEl = document.getElementById('successTypeLabel');
+  if (labelEl) labelEl.textContent = 'تم استلام ' + (labels[type] || 'المعاملة') + ' بنجاح';
   document.getElementById('complaintFormWrap').style.display = 'none';
-  document.getElementById('complaintSuccess').style.display = 'flex';
+  document.getElementById('complaintSuccess').style.display  = 'flex';
 };
 
 window.resetComplaint = function() {
   document.getElementById('pubComplaintForm').reset();
   document.getElementById('pubError').textContent = '';
+  const titleEl = document.getElementById('pubTitle');
+  const textEl  = document.getElementById('pubText');
+  if (titleEl) titleEl.placeholder = 'أدخل عنواناً موجزاً للمعاملة';
+  if (textEl)  textEl.placeholder  = 'أدخل التفاصيل الكاملة هنا...';
   document.getElementById('complaintFormWrap').style.display = 'block';
-  document.getElementById('complaintSuccess').style.display = 'none';
+  document.getElementById('complaintSuccess').style.display  = 'none';
 };
 
 /* ===== ADMIN INIT ===== */
@@ -194,7 +220,8 @@ function initAdmin() {
 const screenTitles = {
   dashboard:'لوحة التحكم', import:'استيراد الشكاوى', analyze:'تحليل المشاعر',
   trends:'الاتجاهات الزمنية', topics:'الموضوعات المتكررة', alerts:'التنبيهات',
-  report:'تقرير الإدارة', inbox:'سجل الشكاوى', detail:'تفاصيل شكوى', permissions:'الصلاحيات والتصفية'
+  report:'تقرير الإدارة', inbox:'سجل الشكاوى', detail:'تفاصيل شكوى',
+  permissions:'الصلاحيات والتصفية', requests:'إدارة الطلبات والمعاملات'
 };
 
 function navigateTo(screen) {
@@ -211,6 +238,7 @@ function navigateTo(screen) {
   if (screen === 'alerts')      renderAlertsScreen();
   if (screen === 'report')      { initReportScreen(); }
   if (screen === 'permissions') renderPermissionsChips();
+  if (screen === 'requests')    renderRequestsScreen();
   document.getElementById('page-admin')?.querySelector('.main-area')?.scrollTo({ top:0 });
 }
 
@@ -1110,3 +1138,94 @@ function exportReportCSV(){
   document.body.appendChild(a); a.click(); document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+/* ===== REQUESTS MODULE — MOCK DATA ===== */
+const REQUESTS_DATA = [
+  // 15 طلبات خدمة
+  { id:'SDA-R-001', type:'طلب', title:'طلب إصلاح إنارة شارع الملك فهد', dept:'بلدية عرعر', priority:'high', status:'قيد التنفيذ', date:'2026-05-28', city:'عرعر' },
+  { id:'SDA-R-002', type:'طلب', title:'طلب زيادة حاويات النفايات في حي الروضة', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-27', city:'عرعر' },
+  { id:'SDA-R-003', type:'طلب', title:'طلب صيانة الحديقة العامة في حي الصفا', dept:'أمانة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-26', city:'عرعر' },
+  { id:'SDA-R-004', type:'طلب', title:'طلب إنشاء ممر مشاة أمام المدرسة الابتدائية', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-25', city:'رفحاء' },
+  { id:'SDA-R-005', type:'طلب', title:'طلب تمديد شبكة الإنارة في الحي الجديد', dept:'الشركة السعودية للكهرباء', priority:'high', status:'قيد التنفيذ', date:'2026-05-24', city:'طريف' },
+  { id:'SDA-R-006', type:'طلب', title:'طلب تحسين مرفق الملعب الشعبي', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-23', city:'رفحاء' },
+  { id:'SDA-R-007', type:'طلب', title:'طلب رصف الطريق الترابي بين حيي النزهة والواحة', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-22', city:'عرعر' },
+  { id:'SDA-R-008', type:'طلب', title:'طلب تركيب كاميرات مراقبة في الشارع الرئيسي', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-21', city:'العويقيلة' },
+  { id:'SDA-R-009', type:'طلب', title:'طلب صيانة شبكة الصرف الصحي في الحي القديم', dept:'بلدية رفحاء', priority:'high', status:'مكتمل', date:'2026-05-20', city:'رفحاء' },
+  { id:'SDA-R-010', type:'طلب', title:'طلب توفير مواقف سيارات إضافية قرب السوق الشعبي', dept:'بلدية طريف', priority:'medium', status:'قيد المراجعة', date:'2026-05-19', city:'طريف' },
+  { id:'SDA-R-011', type:'طلب', title:'طلب تشجير الشوارع الرئيسية في المدينة', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-18', city:'عرعر' },
+  { id:'SDA-R-012', type:'طلب', title:'طلب إصلاح الرصيف التالف أمام المستشفى العام', dept:'بلدية عرعر', priority:'high', status:'قيد التنفيذ', date:'2026-05-17', city:'عرعر' },
+  { id:'SDA-R-013', type:'طلب', title:'طلب تركيب مظلات في موقف الحافلات المدرسية', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'مغلق', date:'2026-05-16', city:'طريف' },
+  { id:'SDA-R-014', type:'طلب', title:'طلب صيانة الملعب الرياضي في حي النخيل', dept:'أمانة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-15', city:'العويقيلة' },
+  { id:'SDA-R-015', type:'طلب', title:'طلب نظافة الشارع الجانبي خلف السوق الشعبي', dept:'بلدية رفحاء', priority:'low', status:'مكتمل', date:'2026-05-14', city:'رفحاء' },
+  // 10 اقتراحات
+  { id:'SDA-S-001', type:'اقتراح', title:'اقتراح زيادة التشجير في الأحياء السكنية', dept:'أمانة الحدود الشمالية', priority:'low', status:'قيد المراجعة', date:'2026-05-28', city:'عرعر' },
+  { id:'SDA-S-002', type:'اقتراح', title:'اقتراح تطوير التطبيق الإلكتروني للخدمات البلدية', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-26', city:'عرعر' },
+  { id:'SDA-S-003', type:'اقتراح', title:'اقتراح إنشاء سوق أسبوعي للمنتجات المحلية', dept:'إمارة منطقة الحدود الشمالية', priority:'low', status:'قيد المراجعة', date:'2026-05-24', city:'رفحاء' },
+  { id:'SDA-S-004', type:'اقتراح', title:'اقتراح تخصيص مسار دراجات هوائية في الحديقة العامة', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-22', city:'عرعر' },
+  { id:'SDA-S-005', type:'اقتراح', title:'اقتراح تفعيل نظام حجز مواعيد إلكتروني لخدمات الإمارة', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'قيد التنفيذ', date:'2026-05-20', city:'عرعر' },
+  { id:'SDA-S-006', type:'اقتراح', title:'اقتراح إضافة نقاط تجميع النفايات القابلة للتدوير', dept:'بلدية عرعر', priority:'medium', status:'جديد', date:'2026-05-18', city:'طريف' },
+  { id:'SDA-S-007', type:'اقتراح', title:'اقتراح مبادرة توعية بترشيد استهلاك المياه', dept:'إمارة منطقة الحدود الشمالية', priority:'low', status:'مكتمل', date:'2026-05-16', city:'عرعر' },
+  { id:'SDA-S-008', type:'اقتراح', title:'اقتراح تطوير منتزه الملك عبدالله ليشمل منطقة ألعاب', dept:'أمانة الحدود الشمالية', priority:'low', status:'قيد المراجعة', date:'2026-05-14', city:'رفحاء' },
+  { id:'SDA-S-009', type:'اقتراح', title:'اقتراح ربط الأحياء بخطوط نقل جماعي منتظمة', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-12', city:'عرعر' },
+  { id:'SDA-S-010', type:'اقتراح', title:'اقتراح تنظيم فعاليات ثقافية شهرية في الميدان العام', dept:'إمارة منطقة الحدود الشمالية', priority:'low', status:'قيد المراجعة', date:'2026-05-10', city:'طريف' },
+  // 10 استفسارات
+  { id:'SDA-I-001', type:'استفسار', title:'الاستفسار عن حالة طلب رخصة البناء رقم ٢٤٥١', dept:'بلدية عرعر', priority:'medium', status:'مكتمل', date:'2026-05-28', city:'عرعر' },
+  { id:'SDA-I-002', type:'استفسار', title:'الاستفسار عن متطلبات رخصة البناء للمباني التجارية', dept:'بلدية رفحاء', priority:'low', status:'قيد المراجعة', date:'2026-05-26', city:'رفحاء' },
+  { id:'SDA-I-003', type:'استفسار', title:'الاستفسار عن جدول جمع النفايات في حي الروضة', dept:'بلدية عرعر', priority:'low', status:'مكتمل', date:'2026-05-24', city:'عرعر' },
+  { id:'SDA-I-004', type:'استفسار', title:'الاستفسار عن إجراءات تحويل استخدام العقار من سكني لتجاري', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'قيد المراجعة', date:'2026-05-22', city:'طريف' },
+  { id:'SDA-I-005', type:'استفسار', title:'الاستفسار عن برامج دعم المشاريع الصغيرة في المنطقة', dept:'إمارة منطقة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-20', city:'العويقيلة' },
+  { id:'SDA-I-006', type:'استفسار', title:'الاستفسار عن موعد إنجاز مشروع رصف شارع الملك سلمان', dept:'هيئة الطرق', priority:'medium', status:'قيد المراجعة', date:'2026-05-18', city:'عرعر' },
+  { id:'SDA-I-007', type:'استفسار', title:'الاستفسار عن اشتراطات إضافة طابق لمبنى قائم', dept:'بلدية طريف', priority:'low', status:'مكتمل', date:'2026-05-16', city:'طريف' },
+  { id:'SDA-I-008', type:'استفسار', title:'الاستفسار عن خدمات الدعم لذوي الاحتياجات الخاصة', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-14', city:'رفحاء' },
+  { id:'SDA-I-009', type:'استفسار', title:'الاستفسار عن آلية تقديم شكاوى ضد مخالفات البناء', dept:'بلدية عرعر', priority:'low', status:'مكتمل', date:'2026-05-12', city:'عرعر' },
+  { id:'SDA-I-010', type:'استفسار', title:'الاستفسار عن مواعيد دوام مكتب الخدمات البلدية', dept:'بلدية عرعر', priority:'low', status:'مكتمل', date:'2026-05-10', city:'عرعر' },
+];
+
+/* ===== REQUESTS MODULE — RENDER SCREEN ===== */
+function renderRequestsScreen() {
+  const search  = (document.getElementById('reqSearch')?.value   || '').trim().toLowerCase();
+  const typeF   = document.getElementById('reqType')?.value      || '';
+  const statusF = document.getElementById('reqStatus')?.value    || '';
+  const prioF   = document.getElementById('reqPriority')?.value  || '';
+
+  const filtered = REQUESTS_DATA.filter(r => {
+    if (typeF   && r.type      !== typeF)   return false;
+    if (statusF && r.status    !== statusF) return false;
+    if (prioF   && r.priority  !== prioF)   return false;
+    if (search  && !r.id.toLowerCase().includes(search)
+                && !r.title.toLowerCase().includes(search)
+                && !r.dept.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  const typeClass   = { 'طلب':'request', 'اقتراح':'suggestion', 'استفسار':'inquiry', 'شكوى':'complaint' };
+  const prioLabel   = { high:'عالية', medium:'متوسطة', low:'منخفضة' };
+  const statusClass = {
+    'جديد':'req-new', 'قيد المراجعة':'req-reviewing',
+    'قيد التنفيذ':'req-implementing', 'مكتمل':'req-completed', 'مغلق':'req-closed'
+  };
+
+  const tbody    = document.getElementById('requestsTableBody');
+  const countEl  = document.getElementById('reqCountLabel');
+  if (!tbody) return;
+
+  if (countEl) countEl.textContent = filtered.length + ' معاملة';
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">لا توجد معاملات مطابقة للفلتر المحدد</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(r => `
+    <tr>
+      <td class="row-id">${r.id}</td>
+      <td><span class="type-badge ${typeClass[r.type] || ''}">${r.type}</span></td>
+      <td><span class="complaint-excerpt" style="max-width:220px">${r.title}</span></td>
+      <td style="color:var(--text-mid);font-size:.79rem">${r.dept}</td>
+      <td><span class="priority-badge ${r.priority}">${prioLabel[r.priority] || r.priority}</span></td>
+      <td><span class="status-badge ${statusClass[r.status] || ''}">${r.status}</span></td>
+      <td style="color:var(--text-muted);font-size:.78rem;white-space:nowrap">${r.date}</td>
+    </tr>
+  `).join('');
+}
+window.renderRequestsScreen = renderRequestsScreen;

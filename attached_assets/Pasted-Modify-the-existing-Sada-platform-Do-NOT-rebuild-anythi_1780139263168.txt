@@ -1,0 +1,214 @@
+Modify the existing Sada (صدى) platform.
+
+Do NOT rebuild anything.
+Keep all existing pages, branding, colors, typography, sidebar, charts, complaint analysis screens, and admin dashboard.
+
+==================================================
+NEW FEATURE: REQUESTS MODULE
+==================================================
+
+Add a new beneficiary-facing service called:
+
+"الطلبات"
+
+The platform should now support:
+
+1. الشكاوى
+2. الطلبات
+3. الاقتراحات
+4. الاستفسارات
+
+==================================================
+LANDING PAGE CHANGES
+==================================================
+
+Update the landing page hero section.
+
+Current buttons:
+- دخول الموظفين
+- تقديم شكوى
+
+Replace with:
+
+- دخول الموظفين
+- إرسال بلاغ أو طلب
+
+Add a small description:
+
+"يمكن للمستفيد إرسال شكوى أو طلب خدمة أو اقتراح أو استفسار عبر نموذج موحد."
+
+==================================================
+UNIFIED SUBMISSION FORM
+==================================================
+
+Replace the current complaint-only form with a unified form.
+
+Title:
+"إرسال بلاغ أو طلب"
+
+Fields:
+
+- الاسم الكامل (اختياري)
+- رقم الجوال (اختياري)
+- المدينة / الحي
+- نوع المعاملة
+
+Dropdown options:
+
+- شكوى
+- طلب خدمة
+- اقتراح
+- استفسار
+
+- عنوان المعاملة
+- تفاصيل المعاملة
+- مرفق اختياري
+
+Checkbox:
+
+"أقر بصحة المعلومات المدخلة وأنها تعكس تجربة أو احتياجاً حقيقياً."
+
+Submit button:
+
+"إرسال"
+
+==================================================
+DYNAMIC FORM BEHAVIOR
+==================================================
+
+If user selects:
+
+شكوى:
+Show complaint-related placeholder text.
+
+طلب خدمة:
+Show examples:
+- طلب صيانة
+- طلب تحسين مرفق
+- طلب نظافة
+- طلب إنارة
+
+اقتراح:
+Show suggestion-related guidance.
+
+استفسار:
+Show inquiry-related guidance.
+
+==================================================
+SUCCESS SCREEN
+==================================================
+
+After submission show:
+
+Title:
+"تم استلام المعاملة بنجاح"
+
+Generate mock reference number:
+
+- SDA-C-XXXX (for complaints)
+- SDA-R-XXXX (for requests)
+- SDA-S-XXXX (for suggestions)
+- SDA-I-XXXX (for inquiries)
+
+Display:
+
+"سيتم معالجة المعاملة ضمن النسخة التجريبية للنظام."
+
+Add button:
+
+"إرسال معاملة جديدة"
+
+==================================================
+ADMIN PANEL CHANGES
+==================================================
+
+Add a new sidebar item:
+
+"الطلبات والمعاملات"
+
+Position:
+Below "سجل الشكاوى"
+
+==================================================
+REQUESTS MANAGEMENT PAGE
+==================================================
+
+Create a new admin page.
+
+Title:
+"إدارة الطلبات والمعاملات"
+
+Show a table with:
+
+- رقم المرجع
+- نوع المعاملة
+- العنوان
+- الجهة
+- الأولوية
+- الحالة
+- التاريخ
+
+Statuses:
+
+- جديد
+- قيد المراجعة
+- قيد التنفيذ
+- مكتمل
+- مغلق
+
+==================================================
+DASHBOARD UPDATES
+==================================================
+
+Add new KPI cards:
+
+- إجمالي المعاملات
+- الطلبات
+- الشكاوى
+- الاقتراحات
+- الاستفسارات
+
+Update charts to include all submitted transaction types.
+
+==================================================
+MOCK DATA
+==================================================
+
+Generate at least:
+
+- 20 complaints
+- 15 service requests
+- 10 suggestions
+- 10 inquiries
+
+Use realistic Saudi Arabic examples.
+
+Examples of requests:
+
+- طلب إصلاح إنارة شارع
+- طلب زيادة حاويات نفايات
+- طلب صيانة حديقة
+- طلب إنشاء ممر مشاة
+
+Examples of suggestions:
+
+- اقتراح زيادة التشجير
+- اقتراح تطوير التطبيق الإلكتروني
+
+Examples of inquiries:
+
+- الاستفسار عن حالة معاملة
+- الاستفسار عن متطلبات رخصة بناء
+
+==================================================
+TECHNICAL REQUIREMENTS
+==================================================
+
+- Frontend only
+- No backend
+- No database
+- Keep existing architecture
+- Keep existing Sada design system
+- Keep RTL Arabic layout
+- Keep all existing pages working
+- Ensure all navigation links function correctly

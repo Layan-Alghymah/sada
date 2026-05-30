@@ -46,10 +46,10 @@
             >عن صدى</a
           >
           <a
-            href="#complaint-section"
+            href="#request-section"
             class="land-nav-link"
-            onclick="document.getElementById('complaint-section').scrollIntoView({behavior:'smooth'});return false;"
-            >تقديم شكوى</a
+            onclick="document.getElementById('request-section').scrollIntoView({behavior:'smooth'});return false;"
+            >إرسال بلاغ أو طلب</a
           >
           <a
             href="#"
@@ -87,7 +87,7 @@
             </button>
             <button
               class="btn btn-outline btn-lg"
-              onclick="document.getElementById('complaint-section').scrollIntoView({behavior:'smooth'})"
+              onclick="document.getElementById('request-section').scrollIntoView({behavior:'smooth'})"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -104,9 +104,10 @@
                   d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
                 />
               </svg>
-              تقديم شكوى
+              إرسال بلاغ أو طلب
             </button>
           </div>
+          <p class="hero-note">يمكن للمستفيد إرسال شكوى أو طلب خدمة أو اقتراح أو استفسار عبر نموذج موحد.</p>
         </div>
         <div class="hero-visual">
           <div class="echo-rings">
@@ -195,7 +196,7 @@
         </div>
       </section>
 
-      <section class="pub-section" id="complaint-section">
+      <section class="pub-section" id="request-section">
         <div class="pub-wrap">
           <div class="pub-card">
             <div class="pub-header">
@@ -207,8 +208,8 @@
                 style="border-radius:10px;object-fit:contain;padding:4px;background:#ebf8f5;"
               />
               <div>
-                <div class="pub-title">تقديم شكوى</div>
-                <div class="pub-sub">منصة صدى — النموذج العام للمستفيدين</div>
+                <div class="pub-title">إرسال بلاغ أو طلب</div>
+                <div class="pub-sub">نموذج موحد — إمارة منطقة الحدود الشمالية</div>
               </div>
             </div>
             <div id="complaintFormWrap">
@@ -225,36 +226,49 @@
                   <div class="field-group">
                     <label class="field-label">المدينة / الحي <span class="required">*</span></label>
                     <select class="field-input" id="pubDistrict">
-                      <option value="">اختر الحي</option>
-                      <option>حي الروضة</option>
-                      <option>حي الأمير سلطان</option>
-                      <option>حي الجامعة</option>
-                      <option>حي الفيصلية</option>
-                      <option>حي النخيل</option>
-                      <option>حي اليرموك</option>
-                      <option>حي النزهة</option>
-                      <option>حي السلام</option>
+                      <option value="">اختر المدينة أو الحي</option>
+                      <optgroup label="عرعر">
+                        <option>عرعر — حي الروضة</option>
+                        <option>عرعر — حي الأمير سلطان</option>
+                        <option>عرعر — حي الجامعة</option>
+                        <option>عرعر — حي الملك فهد</option>
+                        <option>عرعر — حي الملك عبدالله</option>
+                        <option>عرعر — حي النزهة</option>
+                      </optgroup>
+                      <optgroup label="رفحاء">
+                        <option>رفحاء — حي الملك فيصل</option>
+                        <option>رفحاء — حي الملك خالد</option>
+                        <option>رفحاء — حي اليرموك</option>
+                      </optgroup>
+                      <optgroup label="طريف">
+                        <option>طريف — حي الفيصلية</option>
+                        <option>طريف — حي النسيم</option>
+                      </optgroup>
+                      <optgroup label="العويقيلة">
+                        <option>العويقيلة — حي النخيل</option>
+                        <option>العويقيلة — حي الواحة</option>
+                      </optgroup>
                       <option>أخرى</option>
                     </select>
                   </div>
                   <div class="field-group">
-                    <label class="field-label">نوع الشكوى <span class="required">*</span></label>
-                    <select class="field-input" id="pubTopic">
+                    <label class="field-label">نوع المعاملة <span class="required">*</span></label>
+                    <select class="field-input" id="pubType" onchange="updateFormByType()">
                       <option value="">اختر النوع</option>
-                      <option>نظافة الأحياء</option>
-                      <option>إنارة الشوارع</option>
-                      <option>الطرق والحفريات</option>
-                      <option>الحدائق والمنتزهات</option>
-                      <option>خدمات إلكترونية</option>
-                      <option>رخص البناء</option>
-                      <option>إدارة النفايات</option>
-                      <option>أخرى</option>
+                      <option value="شكوى">شكوى</option>
+                      <option value="طلب">طلب خدمة</option>
+                      <option value="اقتراح">اقتراح</option>
+                      <option value="استفسار">استفسار</option>
                     </select>
                   </div>
                 </div>
                 <div class="field-group" style="margin-top:4px">
-                  <label class="field-label">نص الشكوى <span class="required">*</span></label>
-                  <textarea class="field-input complaint-textarea" id="pubText" placeholder="اكتب شكواك أو اقتراحك بالتفصيل هنا..." rows="5"></textarea>
+                  <label class="field-label">عنوان المعاملة <span class="required">*</span></label>
+                  <input type="text" class="field-input" id="pubTitle" placeholder="أدخل عنواناً موجزاً للمعاملة" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label">تفاصيل المعاملة <span class="required">*</span></label>
+                  <textarea class="field-input complaint-textarea" id="pubText" placeholder="أدخل التفاصيل الكاملة هنا..." rows="5"></textarea>
                 </div>
                 <div class="field-group">
                   <label class="field-label">مرفق <span class="optional">اختياري</span></label>
@@ -273,7 +287,7 @@
                   <label class="checkbox-label">
                     <input type="checkbox" id="pubAck" />
                     <span class="checkbox-custom"></span>
-                    <span>أقر بصحة المعلومات المدخلة وأن البلاغ يعبر عن تجربة حقيقية.</span>
+                    <span>أقر بصحة المعلومات المدخلة وأنها تعكس تجربة أو احتياجاً حقيقياً.</span>
                   </label>
                 </div>
                 <div class="pub-error" id="pubError"></div>
@@ -282,7 +296,7 @@
                     <line x1="22" y1="2" x2="11" y2="13" />
                     <polygon points="22 2 15 22 11 13 2 9 22 2" />
                   </svg>
-                  إرسال الشكوى
+                  إرسال
                 </button>
               </form>
               <p class="pub-note">في النسخة الإنتاجية يمكن ربط التحقق بخدمات نفاذ أو رمز تحقق عبر الجوال.</p>
@@ -293,11 +307,11 @@
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
               </div>
-              <h3>تم استلام الشكوى بنجاح</h3>
+              <h3 id="successTypeLabel">تم استلام المعاملة بنجاح</h3>
               <div class="success-ref" id="successRef"></div>
-              <p>سيتم تحليل الشكوى ضمن بيانات النظام التجريبية.</p>
-              <button class="btn btn-primary" onclick="resetComplaint()">تقديم شكوى أخرى</button>
-              <button class="btn btn-secondary" style="margin-top:8px" onclick="document.getElementById('complaint-section').scrollIntoView({behavior:'smooth'})">العودة لأعلى النموذج</button>
+              <p>سيتم معالجة المعاملة ضمن النسخة التجريبية للنظام.</p>
+              <button class="btn btn-primary" onclick="resetComplaint()">إرسال معاملة جديدة</button>
+              <button class="btn btn-secondary" style="margin-top:8px" onclick="document.getElementById('request-section').scrollIntoView({behavior:'smooth'})">العودة للنموذج</button>
             </div>
           </div>
         </div>
@@ -465,6 +479,11 @@
               ></span>
               <span>سجل الشكاوى</span>
               <span class="nav-badge">82</span>
+            </a>
+            <a class="nav-item" data-screen="requests" href="#">
+              <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+              <span>الطلبات والمعاملات</span>
+              <span class="nav-badge">35</span>
             </a>
             <a class="nav-item" data-screen="permissions" href="#">
               <span class="nav-icon"
@@ -668,6 +687,61 @@
                 </div>
               </div>
             </div>
+
+            <div class="kpi-section-label">إحصاءات المعاملات الواردة</div>
+            <div class="kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-icon kpi-all">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                </div>
+                <div class="kpi-content">
+                  <div class="kpi-label">إجمالي المعاملات</div>
+                  <div class="kpi-value">117</div>
+                  <div class="kpi-delta positive">شكاوى + طلبات + اقتراحات + استفسارات</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon kpi-negative">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div class="kpi-content">
+                  <div class="kpi-label">الشكاوى</div>
+                  <div class="kpi-value">82</div>
+                  <div class="kpi-delta down">السجل المحلل الكامل</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon kpi-req">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                </div>
+                <div class="kpi-content">
+                  <div class="kpi-label">الطلبات</div>
+                  <div class="kpi-value">15</div>
+                  <div class="kpi-delta positive">طلبات خدمة مقدمة</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon kpi-sug">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+                </div>
+                <div class="kpi-content">
+                  <div class="kpi-label">الاقتراحات</div>
+                  <div class="kpi-value">10</div>
+                  <div class="kpi-delta positive">اقتراحات مواطنين</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon kpi-inq">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <div class="kpi-content">
+                  <div class="kpi-label">الاستفسارات</div>
+                  <div class="kpi-value">10</div>
+                  <div class="kpi-delta positive">استفسارات مرجعة</div>
+                </div>
+              </div>
+            </div>
+
             <div class="charts-row">
               <div class="card chart-card">
                 <div class="card-header">
@@ -1496,6 +1570,57 @@
                     </div>
                   </div>
                 </div>
+              </div>
+            </div>
+          </main>
+          <!-- Requests & Transactions Management -->
+          <main class="screen" id="screen-requests">
+            <div class="card" style="overflow:visible">
+              <div class="card-header">
+                <div class="card-title">الطلبات والمعاملات</div>
+                <span style="font-size:.78rem;color:var(--text-muted);font-weight:600" id="reqCountLabel">35 معاملة</span>
+              </div>
+              <div class="filters-bar">
+                <input type="text" class="filter-input" id="reqSearch" placeholder="ابحث في الرقم أو العنوان أو الجهة..." oninput="renderRequestsScreen()" />
+                <select class="filter-select" id="reqType" onchange="renderRequestsScreen()">
+                  <option value="">جميع الأنواع</option>
+                  <option value="طلب">طلب خدمة</option>
+                  <option value="اقتراح">اقتراح</option>
+                  <option value="استفسار">استفسار</option>
+                </select>
+                <select class="filter-select" id="reqStatus" onchange="renderRequestsScreen()">
+                  <option value="">جميع الحالات</option>
+                  <option>جديد</option>
+                  <option>قيد المراجعة</option>
+                  <option>قيد التنفيذ</option>
+                  <option>مكتمل</option>
+                  <option>مغلق</option>
+                </select>
+                <select class="filter-select" id="reqPriority" onchange="renderRequestsScreen()">
+                  <option value="">جميع الأولويات</option>
+                  <option value="high">عالية</option>
+                  <option value="medium">متوسطة</option>
+                  <option value="low">منخفضة</option>
+                </select>
+                <button class="btn btn-secondary" style="height:36px;padding:0 14px;font-size:.8rem;flex-shrink:0" onclick="document.getElementById('reqSearch').value='';document.getElementById('reqType').value='';document.getElementById('reqStatus').value='';document.getElementById('reqPriority').value='';renderRequestsScreen()">مسح الفلاتر</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>رقم المرجع</th>
+                      <th>نوع المعاملة</th>
+                      <th>العنوان</th>
+                      <th>الجهة</th>
+                      <th>الأولوية</th>
+                      <th>الحالة</th>
+                      <th>التاريخ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="requestsTableBody">
+                    <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted)">جاري التحميل...</td></tr>
+                  </tbody>
+                </table>
               </div>
             </div>
           </main>
