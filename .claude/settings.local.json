@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(timeout 10 node_modules/.bin/vite:*)",
+      "Bash(pnpm install:*)",
+      "Bash(timeout 10 npm run:*)",
+      "Bash(node:*)"
+    ]
+  }
+}
