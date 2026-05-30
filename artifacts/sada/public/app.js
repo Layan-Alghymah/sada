@@ -133,21 +133,6 @@ const RISING_TOPICS = [
   { name:"خدمات إلكترونية", pct:"+27%" }
 ];
 
-const TRENDING_REQUESTS = [
-  { name:"صيانة الطرق والحفريات",   count:84,  pct:75 },
-  { name:"رخص البناء",               count:67,  pct:60 },
-  { name:"إضافة إنارة للشوارع",     count:52,  pct:46 },
-  { name:"نظافة الأحياء",           count:41,  pct:37 },
-  { name:"خدمات إلكترونية",         count:29,  pct:26 },
-];
-
-const COMPARE_TOPICS = [
-  { name:"حالة الطرق",          complaints:245, requests:84  },
-  { name:"إنارة الشوارع",       complaints:198, requests:52  },
-  { name:"نظافة الأحياء",       complaints:187, requests:41  },
-  { name:"رخص البناء",          complaints:98,  requests:67  },
-  { name:"خدمات إلكترونية",     complaints:87,  requests:29  },
-];
 
 const ALERTS_DATA = [
   {
@@ -714,53 +699,86 @@ window.setTrendFilter = function(btn, period) {
 
 /* ===== TOPICS SCREEN ===== */
 function renderTopicsScreen() {
-  /* — الشكاوى الأكثر تكراراً — */
+  const EMPTY = msg => `<div class="topics-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="32" height="32"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg><p>${msg}</p></div>`;
+
+  /* ── حساب عدد الشكاوى لكل موضوع ── */
+  const cmpMap = {};
+  COMPLAINTS.forEach(c => { if (c.topic) cmpMap[c.topic] = (cmpMap[c.topic] || 0) + 1; });
+  const sortedCmp = Object.entries(cmpMap).sort((a, b) => b[1] - a[1]).slice(0, 7);
+  const maxCmp = sortedCmp[0]?.[1] || 1;
+
+  /* ── حساب عدد الطلبات لكل موضوع ── */
+  const reqMap = {};
+  REQUESTS_DATA.filter(r => r.type === 'طلب' && r.topic)
+    .forEach(r => { reqMap[r.topic] = (reqMap[r.topic] || 0) + 1; });
+  const sortedReq = Object.entries(reqMap).sort((a, b) => b[1] - a[1]).slice(0, 7);
+  const maxReq = sortedReq[0]?.[1] || 1;
+
+  /* ── الشكاوى الأكثر تكراراً ── */
   const main = document.getElementById('topicsMainList');
   if (main) {
-    main.innerHTML = TRENDING_TOPICS.map(t=>`
-      <div class="topic-row">
-        <div class="topic-row-header"><span class="topic-name">${t.name}</span><span class="topic-count">${t.count} شكوى</span></div>
-        <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:${t.pct}%"></div></div>
-      </div>`).join('');
+    main.innerHTML = sortedCmp.length
+      ? sortedCmp.map(([name, count]) => `
+          <div class="topic-row">
+            <div class="topic-row-header"><span class="topic-name">${name}</span><span class="topic-count">${count} شكوى</span></div>
+            <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:${Math.round(count/maxCmp*100)}%"></div></div>
+          </div>`).join('')
+      : EMPTY('لا توجد بيانات شكاوى حتى الآن');
   }
-  /* — الطلبات الأكثر تكراراً — */
+
+  /* ── الطلبات الأكثر تكراراً ── */
   const reqs = document.getElementById('topicsRequestsList');
   if (reqs) {
-    reqs.innerHTML = TRENDING_REQUESTS.map(t=>`
-      <div class="topic-row">
-        <div class="topic-row-header"><span class="topic-name">${t.name}</span><span class="topic-count" style="color:var(--green)">${t.count} طلب</span></div>
-        <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:${t.pct}%;background:var(--green)"></div></div>
-      </div>`).join('');
+    reqs.innerHTML = sortedReq.length
+      ? sortedReq.map(([name, count]) => `
+          <div class="topic-row">
+            <div class="topic-row-header"><span class="topic-name">${name}</span><span class="topic-count" style="color:var(--green)">${count} طلب</span></div>
+            <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:${Math.round(count/maxReq*100)}%;background:var(--green)"></div></div>
+          </div>`).join('')
+      : EMPTY('لا توجد بيانات طلبات حتى الآن');
   }
-  /* — مقارنة الشكاوى والطلبات — */
-  const cmp = document.getElementById('topicsCompareList');
-  if (cmp) {
-    const maxVal = Math.max(...COMPARE_TOPICS.map(t => t.complaints));
-    cmp.innerHTML = `<div class="cmp-legend"><span class="cmp-dot complaints"></span>شكاوى<span class="cmp-dot requests" style="margin-right:16px"></span>طلبات</div>` +
-      COMPARE_TOPICS.map(t => {
-        const cpct = Math.round(t.complaints / maxVal * 100);
-        const rpct = Math.round(t.requests   / maxVal * 100);
-        return `<div class="cmp-row">
-          <div class="cmp-row-name">${t.name}</div>
-          <div class="cmp-bars">
-            <div class="cmp-bar-line">
-              <div class="cmp-bar-wrap"><div class="cmp-bar-fill complaints" style="width:${cpct}%"></div></div>
-              <span class="cmp-count complaints">${t.complaints} شكوى</span>
+
+  /* ── مقارنة الشكاوى والطلبات ── */
+  const cmpEl = document.getElementById('topicsCompareList');
+  if (cmpEl) {
+    const allTopics = [...new Set([...Object.keys(cmpMap), ...Object.keys(reqMap)])]
+      .sort((a, b) => ((cmpMap[b]||0) + (reqMap[b]||0)) - ((cmpMap[a]||0) + (reqMap[a]||0)))
+      .slice(0, 6);
+    if (!allTopics.length) {
+      cmpEl.innerHTML = EMPTY('لا توجد بيانات مقارنة حتى الآن');
+    } else {
+      const maxAll = Math.max(...allTopics.map(t => Math.max(cmpMap[t]||0, reqMap[t]||0)));
+      cmpEl.innerHTML =
+        `<div class="cmp-legend"><span class="cmp-dot complaints"></span>شكاوى<span class="cmp-dot requests" style="margin-right:16px"></span>طلبات</div>` +
+        allTopics.map(t => {
+          const cc = cmpMap[t] || 0;
+          const rc = reqMap[t] || 0;
+          return `<div class="cmp-row">
+            <div class="cmp-row-name">${t}</div>
+            <div class="cmp-bars">
+              <div class="cmp-bar-line">
+                <div class="cmp-bar-wrap"><div class="cmp-bar-fill complaints" style="width:${Math.round(cc/maxAll*100)}%"></div></div>
+                <span class="cmp-count complaints">${cc} شكوى</span>
+              </div>
+              <div class="cmp-bar-line">
+                <div class="cmp-bar-wrap"><div class="cmp-bar-fill requests" style="width:${Math.round(rc/maxAll*100)}%"></div></div>
+                <span class="cmp-count requests">${rc} طلب</span>
+              </div>
             </div>
-            <div class="cmp-bar-line">
-              <div class="cmp-bar-wrap"><div class="cmp-bar-fill requests" style="width:${rpct}%"></div></div>
-              <span class="cmp-count requests">${t.requests} طلب</span>
-            </div>
-          </div>
-        </div>`;
-      }).join('');
+          </div>`;
+        }).join('');
+    }
   }
-  /* — المواضيع الأكثر تصاعداً — */
+
+  /* ── المواضيع الأكثر تصاعداً في الشكاوى ── */
   const rising = document.getElementById('topicsRisingList');
   if (rising) {
-    rising.innerHTML = RISING_TOPICS.map(t=>`
-      <div class="rising-item"><span class="rising-name">${t.name}</span><span class="rising-pct">${t.pct}</span></div>`).join('');
+    rising.innerHTML = RISING_TOPICS.length
+      ? RISING_TOPICS.map(t => `
+          <div class="rising-item"><span class="rising-name">${t.name}</span><span class="rising-pct">${t.pct}</span></div>`).join('')
+      : EMPTY('لا توجد مواضيع متصاعدة');
   }
+
   setTimeout(() => renderTopicsDonut(), 50);
 }
 
@@ -1259,22 +1277,29 @@ function mockPhone(seed) {
 
 /* ===== REQUESTS MODULE — MOCK DATA ===== */
 const REQUESTS_DATA = [
-  // 15 طلبات خدمة
-  { id:'SDA-R-001', type:'طلب', title:'طلب إصلاح إنارة شارع الملك فهد', dept:'بلدية عرعر', priority:'high', status:'قيد التنفيذ', date:'2026-05-28', city:'عرعر' },
-  { id:'SDA-R-002', type:'طلب', title:'طلب زيادة حاويات النفايات في حي الروضة', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-27', city:'عرعر' },
-  { id:'SDA-R-003', type:'طلب', title:'طلب صيانة الحديقة العامة في حي الصفا', dept:'أمانة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-26', city:'عرعر' },
-  { id:'SDA-R-004', type:'طلب', title:'طلب إنشاء ممر مشاة أمام المدرسة الابتدائية', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-25', city:'رفحاء' },
-  { id:'SDA-R-005', type:'طلب', title:'طلب تمديد شبكة الإنارة في الحي الجديد', dept:'الشركة السعودية للكهرباء', priority:'high', status:'قيد التنفيذ', date:'2026-05-24', city:'طريف' },
-  { id:'SDA-R-006', type:'طلب', title:'طلب تحسين مرفق الملعب الشعبي', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-23', city:'رفحاء' },
-  { id:'SDA-R-007', type:'طلب', title:'طلب رصف الطريق الترابي بين حيي النزهة والواحة', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-22', city:'عرعر' },
-  { id:'SDA-R-008', type:'طلب', title:'طلب تركيب كاميرات مراقبة في الشارع الرئيسي', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-21', city:'العويقيلة' },
-  { id:'SDA-R-009', type:'طلب', title:'طلب صيانة شبكة الصرف الصحي في الحي القديم', dept:'بلدية رفحاء', priority:'high', status:'مكتمل', date:'2026-05-20', city:'رفحاء' },
-  { id:'SDA-R-010', type:'طلب', title:'طلب توفير مواقف سيارات إضافية قرب السوق الشعبي', dept:'بلدية طريف', priority:'medium', status:'قيد المراجعة', date:'2026-05-19', city:'طريف' },
-  { id:'SDA-R-011', type:'طلب', title:'طلب تشجير الشوارع الرئيسية في المدينة', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-18', city:'عرعر' },
-  { id:'SDA-R-012', type:'طلب', title:'طلب إصلاح الرصيف التالف أمام المستشفى العام', dept:'بلدية عرعر', priority:'high', status:'قيد التنفيذ', date:'2026-05-17', city:'عرعر' },
-  { id:'SDA-R-013', type:'طلب', title:'طلب تركيب مظلات في موقف الحافلات المدرسية', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'مغلق', date:'2026-05-16', city:'طريف' },
-  { id:'SDA-R-014', type:'طلب', title:'طلب صيانة الملعب الرياضي في حي النخيل', dept:'أمانة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-15', city:'العويقيلة' },
-  { id:'SDA-R-015', type:'طلب', title:'طلب نظافة الشارع الجانبي خلف السوق الشعبي', dept:'بلدية رفحاء', priority:'low', status:'مكتمل', date:'2026-05-14', city:'رفحاء' },
+  // 22 طلبات خدمة (مع topic + district)
+  { id:'SDA-R-001', type:'طلب', title:'طلب إصلاح إنارة شارع الملك فهد', topic:'إنارة الشوارع', district:'حي الأمير سلطان', dept:'بلدية عرعر', priority:'high', status:'قيد التنفيذ', date:'2026-05-28', city:'عرعر' },
+  { id:'SDA-R-002', type:'طلب', title:'طلب زيادة حاويات النفايات في حي الروضة', topic:'إدارة النفايات', district:'حي الروضة', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-27', city:'عرعر' },
+  { id:'SDA-R-003', type:'طلب', title:'طلب صيانة الحديقة العامة في حي الصفا', topic:'الحدائق والمنتزهات', district:'حي الصفا', dept:'أمانة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-26', city:'عرعر' },
+  { id:'SDA-R-004', type:'طلب', title:'طلب إنشاء ممر مشاة أمام المدرسة الابتدائية', topic:'حالة الطرق', district:'حي المروج', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-25', city:'رفحاء' },
+  { id:'SDA-R-005', type:'طلب', title:'طلب تمديد شبكة الإنارة في الحي الجديد', topic:'إنارة الشوارع', district:'الحي الجديد', dept:'الشركة السعودية للكهرباء', priority:'high', status:'قيد التنفيذ', date:'2026-05-24', city:'طريف' },
+  { id:'SDA-R-006', type:'طلب', title:'طلب تحسين مرفق الملعب الشعبي', topic:'الحدائق والمنتزهات', district:'حي الأمير فهد', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-23', city:'رفحاء' },
+  { id:'SDA-R-007', type:'طلب', title:'طلب رصف الطريق الترابي بين حيي النزهة والواحة', topic:'حالة الطرق', district:'حي النزهة', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-22', city:'عرعر' },
+  { id:'SDA-R-008', type:'طلب', title:'طلب تركيب كاميرات مراقبة في الشارع الرئيسي', topic:'خدمات إلكترونية', district:'حي السلام', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-21', city:'العويقيلة' },
+  { id:'SDA-R-009', type:'طلب', title:'طلب صيانة شبكة الصرف الصحي في الحي القديم', topic:'إدارة النفايات', district:'الحي القديم', dept:'بلدية رفحاء', priority:'high', status:'مكتمل', date:'2026-05-20', city:'رفحاء' },
+  { id:'SDA-R-010', type:'طلب', title:'طلب توفير مواقف سيارات إضافية قرب السوق الشعبي', topic:'حالة الطرق', district:'حي التجاري', dept:'بلدية طريف', priority:'medium', status:'قيد المراجعة', date:'2026-05-19', city:'طريف' },
+  { id:'SDA-R-011', type:'طلب', title:'طلب تشجير الشوارع الرئيسية في المدينة', topic:'الحدائق والمنتزهات', district:'وسط المدينة', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-18', city:'عرعر' },
+  { id:'SDA-R-012', type:'طلب', title:'طلب إصلاح الرصيف التالف أمام المستشفى العام', topic:'حالة الطرق', district:'حي المستشفى', dept:'بلدية عرعر', priority:'high', status:'قيد التنفيذ', date:'2026-05-17', city:'عرعر' },
+  { id:'SDA-R-013', type:'طلب', title:'طلب تركيب مظلات في موقف الحافلات المدرسية', topic:'حالة الطرق', district:'حي المدارس', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'مغلق', date:'2026-05-16', city:'طريف' },
+  { id:'SDA-R-014', type:'طلب', title:'طلب صيانة الملعب الرياضي في حي النخيل', topic:'الحدائق والمنتزهات', district:'حي النخيل', dept:'أمانة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-15', city:'العويقيلة' },
+  { id:'SDA-R-015', type:'طلب', title:'طلب نظافة الشارع الجانبي خلف السوق الشعبي', topic:'نظافة الأحياء', district:'حي السوق', dept:'بلدية رفحاء', priority:'low', status:'مكتمل', date:'2026-05-14', city:'رفحاء' },
+  { id:'SDA-R-016', type:'طلب', title:'طلب سفلتة شارع الأمير فيصل', topic:'حالة الطرق', district:'حي الأمير فيصل', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-13', city:'عرعر' },
+  { id:'SDA-R-017', type:'طلب', title:'طلب إصلاح إنارة حي النزهة المعطلة', topic:'إنارة الشوارع', district:'حي النزهة', dept:'الشركة السعودية للكهرباء', priority:'high', status:'قيد التنفيذ', date:'2026-05-12', city:'رفحاء' },
+  { id:'SDA-R-018', type:'طلب', title:'طلب تنظيف الحي السكني بعد هطول الأمطار', topic:'نظافة الأحياء', district:'حي الأمير محمد', dept:'بلدية عرعر', priority:'medium', status:'مكتمل', date:'2026-05-11', city:'عرعر' },
+  { id:'SDA-R-019', type:'طلب', title:'طلب استخراج رخصة بناء للطابق الإضافي', topic:'رخص البناء', district:'حي الروضة', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-10', city:'عرعر' },
+  { id:'SDA-R-020', type:'طلب', title:'طلب إصلاح إنارة شارع التحلية', topic:'إنارة الشوارع', district:'حي التحلية', dept:'الشركة السعودية للكهرباء', priority:'medium', status:'جديد', date:'2026-05-09', city:'طريف' },
+  { id:'SDA-R-021', type:'طلب', title:'طلب زيادة تكرار رحلات جمع النفايات', topic:'إدارة النفايات', district:'حي الملك فهد', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-08', city:'عرعر' },
+  { id:'SDA-R-022', type:'طلب', title:'طلب نظافة الحي السكني بعد فعاليات المهرجان', topic:'نظافة الأحياء', district:'حي السلام', dept:'بلدية رفحاء', priority:'low', status:'مكتمل', date:'2026-05-07', city:'رفحاء' },
   // 10 اقتراحات
   { id:'SDA-S-001', type:'اقتراح', title:'اقتراح زيادة التشجير في الأحياء السكنية', dept:'أمانة الحدود الشمالية', priority:'low', status:'قيد المراجعة', date:'2026-05-28', city:'عرعر' },
   { id:'SDA-S-002', type:'اقتراح', title:'اقتراح تطوير التطبيق الإلكتروني للخدمات البلدية', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-26', city:'عرعر' },
