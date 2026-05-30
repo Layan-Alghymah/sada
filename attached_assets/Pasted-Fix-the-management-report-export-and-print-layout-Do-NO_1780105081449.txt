@@ -1,0 +1,145 @@
+Fix the management report export and print layout.
+
+Do NOT rebuild the report page.
+Only fix PDF/print/export styling and button labels.
+
+Issues to fix:
+1. Arabic text appears broken or incorrectly shaped in exported PDF.
+2. PDF/print output is landscape/wide, but management reports should be portrait A4.
+3. Print button should show only a printer icon, without the word "طباعة".
+
+==================================================
+PDF FONT / ARABIC FIX
+==================================================
+
+The exported PDF must preserve Arabic text correctly.
+
+Preferred solution:
+- Use browser print for PDF export instead of canvas-based html2pdf if html2pdf breaks Arabic fonts.
+- When user clicks "تصدير PDF", open/trigger print mode for the report only.
+- Use CSS @media print to generate a clean A4 portrait report.
+
+If html2pdf is still used:
+- Ensure Tajawal and IBM Plex Sans Arabic are fully loaded before export.
+- Avoid canvas rendering that breaks Arabic glyph shaping.
+- Use html2canvas scale: 2 and proper direction RTL.
+- But prefer print-based PDF because Arabic text exports better.
+
+==================================================
+A4 PORTRAIT PRINT LAYOUT
+==================================================
+
+Force report export to A4 portrait.
+
+Add print CSS:
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    background: white !important;
+    direction: rtl;
+    font-family: 'Tajawal', 'IBM Plex Sans Arabic', Arial, sans-serif !important;
+  }
+
+  .sidebar,
+  .topbar,
+  .report-actions,
+  button,
+  nav {
+    display: none !important;
+  }
+
+  #management-report-export {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: white !important;
+  }
+
+  .report-page,
+  .report-container {
+    width: 100% !important;
+    max-width: 190mm !important;
+    margin: 0 auto !important;
+  }
+
+  .kpi-grid,
+  .report-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .chart-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .card,
+  .report-card,
+  .kpi-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  canvas {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}
+
+==================================================
+SCREEN LAYOUT
+==================================================
+
+On screen, keep the report readable but make the report content visually closer to A4 portrait.
+
+- Wrap the report content in a centered container.
+- Use max-width around 900px to 980px, not full dashboard width.
+- Keep action buttons above the report.
+- Do not stretch KPI cards too wide.
+- KPI cards should fit in 5 columns on screen, but in print become 2 columns.
+
+==================================================
+PDF EXPORT BUTTON
+==================================================
+
+Change behavior:
+- "تصدير PDF" should use window.print() or a print-based PDF flow.
+- Before printing, add class "printing-report" to body.
+- After print, remove the class.
+
+Do not export the sidebar.
+Do not export browser UI.
+Do not export admin navigation.
+
+==================================================
+PRINT BUTTON UI
+==================================================
+
+Change print button:
+- Remove text "طباعة".
+- Keep only printer icon.
+- Add title/aria-label="طباعة".
+- Keep same button size and styling.
+
+PDF and Excel buttons can keep text.
+
+==================================================
+FINAL CHECK
+==================================================
+
+Verify:
+1. PDF export keeps Arabic text readable.
+2. PDF/print uses A4 portrait.
+3. Report is centered and not too wide.
+4. Sidebar does not appear in print.
+5. Buttons do not appear in print.
+6. Print button shows only icon.
+7. Tajawal/IBM Plex Sans Arabic remain applied.
+8. No English labels are visible.

@@ -717,19 +717,15 @@ function initReportScreen(){
 
 /* ===== PDF EXPORT ===== */
 window.exportReportPDF=function(){
-  const el=document.getElementById('management-report-export');
-  if(!el){ showToast('تعذّر العثور على محتوى التقرير'); return; }
-  if(typeof html2pdf==='undefined'){ window.print(); return; }
-  showToast('جاري إنشاء ملف PDF...');
-  const opt={
-    margin:[10,10,10,10],
-    filename:'sada-management-report-may-2026.pdf',
-    image:{type:'jpeg',quality:.95},
-    html2canvas:{scale:2,useCORS:true,logging:false,scrollY:0},
-    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-    pagebreak:{mode:['avoid-all','css','legacy']}
-  };
-  html2pdf().set(opt).from(el).save().catch(()=>{ window.print(); });
+  document.body.classList.add('printing-report');
+  showToast('جاري تحضير PDF...');
+  setTimeout(function(){
+    window.print();
+  }, 120);
+  window.addEventListener('afterprint', function handler(){
+    document.body.classList.remove('printing-report');
+    window.removeEventListener('afterprint', handler);
+  });
 };
 
 /* ===== EXCEL EXPORT ===== */
