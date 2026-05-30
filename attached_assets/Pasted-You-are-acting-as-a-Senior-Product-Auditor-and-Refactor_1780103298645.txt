@@ -1,0 +1,188 @@
+You are acting as a Senior Product Auditor and Refactoring Engineer.
+
+IMPORTANT:
+
+This system (Sada - صدى) is ONLY for:
+
+إمارة منطقة الحدود الشمالية
+
+It is NOT related to:
+
+* أمانة نجران
+* الجاهزية الحضرية
+* سقيا
+* بصير
+* Any Najran Municipality initiatives
+
+I need a FULL PROJECT AUDIT.
+
+Your task is NOT to add new features.
+
+Your task is to inspect every existing file, page, component, route, mock data source, configuration file, sidebar item, settings page, dashboard widget, report page, hidden component, placeholder text, comments, sample records, filters, alerts, charts, and metadata.
+
+==================================================
+PHASE 1 – DISCOVER
+==================
+
+Scan the ENTIRE project and produce an internal inventory of:
+
+* Pages
+* Components
+* Layouts
+* Navigation items
+* Mock data
+* Constants
+* Settings
+* Labels
+* Charts
+* Reports
+* Tables
+* Filters
+* Tooltips
+* Empty states
+* Notifications
+* Modal windows
+
+Search for ALL references to:
+
+* نجران
+* Najran
+* Najran Municipality
+* أمانة نجران
+* سقيا
+* الجاهزية الحضرية
+* بصير
+* Urban Readiness
+* Water Readiness
+* Municipality Assets
+* Any municipality-specific terminology
+
+==================================================
+PHASE 2 – REMOVE CROSS-PROJECT CONTAMINATION
+============================================
+
+Remove ALL references related to Najran projects.
+
+The system must represent ONLY:
+
+صدى
+منصة تحليل المشاعر والشكاوى
+إمارة منطقة الحدود الشمالية
+
+Delete or replace:
+
+* Najran names
+* Najran districts
+* Municipality terminology
+* Water readiness concepts
+* Urban readiness concepts
+* Municipality asset management concepts
+* Municipality dashboards
+* Municipality alerts
+
+==================================================
+PHASE 3 – NORMALIZE TO NORTHERN BORDERS REGION
+==============================================
+
+Update all content to match:
+
+إمارة منطقة الحدود الشمالية
+
+Use realistic administrative references such as:
+
+* عرعر
+* رفحاء
+* طريف
+* العويقيلة
+
+Update:
+
+* Sample complaints
+* Charts
+* Reports
+* Alerts
+* Locations
+* Dashboard summaries
+
+So all examples belong to Northern Borders Region.
+
+==================================================
+PHASE 4 – SETTINGS AUDIT
+========================
+
+Inspect the entire settings section.
+
+Verify:
+
+* No Najran references.
+* No municipality references.
+* No leftover placeholders.
+* No unused configuration entries.
+* No dead navigation links.
+
+Remove obsolete settings.
+
+==================================================
+PHASE 5 – SIDEBAR AUDIT
+=======================
+
+Inspect every sidebar item.
+
+Verify:
+
+* Every menu item belongs to Sada.
+* Every route works.
+* No hidden Najran pages.
+* No orphan pages.
+* No duplicate routes.
+
+==================================================
+PHASE 6 – DATA AUDIT
+====================
+
+Inspect all mock data.
+
+Replace any record mentioning:
+
+* Najran
+* Municipality departments
+* Water facilities
+* Municipal assets
+* Urban readiness projects
+
+with complaint-analysis-related records only.
+
+==================================================
+PHASE 7 – FINAL CONSISTENCY CHECK
+=================================
+
+Verify that:
+
+* The entire project represents ONE product only.
+* Product name = صدى
+* Organization = إمارة منطقة الحدود الشمالية
+* Domain = Sentiment Analysis & Complaint Analytics
+
+No traces of:
+
+* Najran
+* Municipality systems
+* Water readiness
+* Urban readiness
+* Basir
+* Suqya
+
+should remain anywhere in the project.
+
+==================================================
+FINAL OUTPUT
+============
+
+After auditing, provide a report containing:
+
+1. Files modified.
+2. References removed.
+3. Inconsistencies fixed.
+4. Remaining risks.
+5. Confirmation that the system is now dedicated exclusively to:
+   "إمارة منطقة الحدود الشمالية - صدى".
