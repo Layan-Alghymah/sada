@@ -133,6 +133,22 @@ const RISING_TOPICS = [
   { name:"خدمات إلكترونية", pct:"+27%" }
 ];
 
+const TRENDING_REQUESTS = [
+  { name:"صيانة الطرق والحفريات",   count:84,  pct:75 },
+  { name:"رخص البناء",               count:67,  pct:60 },
+  { name:"إضافة إنارة للشوارع",     count:52,  pct:46 },
+  { name:"نظافة الأحياء",           count:41,  pct:37 },
+  { name:"خدمات إلكترونية",         count:29,  pct:26 },
+];
+
+const COMPARE_TOPICS = [
+  { name:"حالة الطرق",          complaints:245, requests:84  },
+  { name:"إنارة الشوارع",       complaints:198, requests:52  },
+  { name:"نظافة الأحياء",       complaints:187, requests:41  },
+  { name:"رخص البناء",          complaints:98,  requests:67  },
+  { name:"خدمات إلكترونية",     complaints:87,  requests:29  },
+];
+
 const ALERTS_DATA = [
   {
     severity:"critical",
@@ -698,6 +714,7 @@ window.setTrendFilter = function(btn, period) {
 
 /* ===== TOPICS SCREEN ===== */
 function renderTopicsScreen() {
+  /* — الشكاوى الأكثر تكراراً — */
   const main = document.getElementById('topicsMainList');
   if (main) {
     main.innerHTML = TRENDING_TOPICS.map(t=>`
@@ -706,6 +723,39 @@ function renderTopicsScreen() {
         <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:${t.pct}%"></div></div>
       </div>`).join('');
   }
+  /* — الطلبات الأكثر تكراراً — */
+  const reqs = document.getElementById('topicsRequestsList');
+  if (reqs) {
+    reqs.innerHTML = TRENDING_REQUESTS.map(t=>`
+      <div class="topic-row">
+        <div class="topic-row-header"><span class="topic-name">${t.name}</span><span class="topic-count" style="color:var(--green)">${t.count} طلب</span></div>
+        <div class="topic-bar-wrap"><div class="topic-bar-fill" style="width:${t.pct}%;background:var(--green)"></div></div>
+      </div>`).join('');
+  }
+  /* — مقارنة الشكاوى والطلبات — */
+  const cmp = document.getElementById('topicsCompareList');
+  if (cmp) {
+    const maxVal = Math.max(...COMPARE_TOPICS.map(t => t.complaints));
+    cmp.innerHTML = `<div class="cmp-legend"><span class="cmp-dot complaints"></span>شكاوى<span class="cmp-dot requests" style="margin-right:16px"></span>طلبات</div>` +
+      COMPARE_TOPICS.map(t => {
+        const cpct = Math.round(t.complaints / maxVal * 100);
+        const rpct = Math.round(t.requests   / maxVal * 100);
+        return `<div class="cmp-row">
+          <div class="cmp-row-name">${t.name}</div>
+          <div class="cmp-bars">
+            <div class="cmp-bar-line">
+              <div class="cmp-bar-wrap"><div class="cmp-bar-fill complaints" style="width:${cpct}%"></div></div>
+              <span class="cmp-count complaints">${t.complaints} شكوى</span>
+            </div>
+            <div class="cmp-bar-line">
+              <div class="cmp-bar-wrap"><div class="cmp-bar-fill requests" style="width:${rpct}%"></div></div>
+              <span class="cmp-count requests">${t.requests} طلب</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+  }
+  /* — المواضيع الأكثر تصاعداً — */
   const rising = document.getElementById('topicsRisingList');
   if (rising) {
     rising.innerHTML = RISING_TOPICS.map(t=>`

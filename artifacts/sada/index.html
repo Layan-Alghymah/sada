@@ -1141,16 +1141,34 @@
 
           <!-- Topics -->
           <main class="screen" id="screen-topics">
-            <div class="topics-layout">
+            <div class="topics-page-header">
+              <div>
+                <h2 class="topics-page-title">المواضيع المتكررة</h2>
+                <p class="topics-page-sub">تحليل أبرز المواضيع في الشكاوى والطلبات الواردة</p>
+              </div>
+            </div>
+            <div class="topics-layout-v2">
               <div class="card">
                 <div class="card-header">
-                  <div class="card-title">الموضوعات الأكثر تكراراً</div>
+                  <div class="card-title">الشكاوى الأكثر تكراراً</div>
                 </div>
                 <div class="card-body" id="topicsMainList"></div>
               </div>
               <div class="card">
                 <div class="card-header">
-                  <div class="card-title">الموضوعات المتصاعدة</div>
+                  <div class="card-title">الطلبات الأكثر تكراراً</div>
+                </div>
+                <div class="card-body" id="topicsRequestsList"></div>
+              </div>
+              <div class="card topics-compare-card">
+                <div class="card-header">
+                  <div class="card-title">مقارنة الشكاوى والطلبات</div>
+                </div>
+                <div class="card-body" id="topicsCompareList"></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">المواضيع الأكثر تصاعداً في الشكاوى</div>
                   <span class="badge negative">تحتاج متابعة</span>
                 </div>
                 <div class="card-body" id="topicsRisingList"></div>
