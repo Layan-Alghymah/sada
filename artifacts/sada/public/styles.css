@@ -65,7 +65,7 @@ ul { list-style: none; padding: 0; margin: 0; }
 .hero {
   display: flex; align-items: center; justify-content: space-between;
   padding: 80px 48px 60px;
-  min-height: 540px;
+  min-height: calc(100vh - 60px);
   background: linear-gradient(145deg, #F0FDF9 0%, #FAFBFF 60%, #FFFBEB 100%);
   gap: 40px;
 }
@@ -142,8 +142,8 @@ ul { list-style: none; padding: 0; margin: 0; }
 .fc-neg { color: var(--negative); }
 
 /* ===== FEATURES ===== */
-.features { padding: 60px 48px; background: var(--bg); }
-.features-inner { max-width: 1000px; margin: 0 auto; }
+.features { padding: 60px 48px; background: var(--bg); min-height: 100vh; display: flex; align-items: center; }
+.features-inner { max-width: 1000px; margin: 0 auto; width: 100%; }
 .features-head { text-align: center; margin-bottom: 40px; }
 .features-head h2 { font-size: 1.7rem; font-weight: 800; color: var(--obsidian); margin-bottom: 10px; }
 .features-head p { color: var(--text-muted); font-size: .92rem; }
@@ -196,7 +196,8 @@ ul { list-style: none; padding: 0; margin: 0; }
 
 /* ===== PUBLIC COMPLAINT PAGE ===== */
 #page-complaint { background: var(--bg); display: flex; flex-direction: column; }
-.pub-section { background: var(--bg); padding: 60px 16px 80px; }
+.pub-section { background: var(--bg); padding: 60px 16px 80px; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.pub-section .pub-wrap { padding: 0; width: 100%; }
 .pub-wrap { display: flex; flex-direction: column; align-items: center; padding: 32px 16px 60px; }
 .pub-card {
   background: var(--white); border: 1px solid var(--border);
