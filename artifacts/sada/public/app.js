@@ -125,6 +125,7 @@ window.doLogin = function(e) {
   const err   = document.getElementById('loginError');
   if (email === 'admin@sada.gov.sa' && pass === 'Sada@123') {
     err.textContent = '';
+    closeLoginModal();
     showPage('admin');
     setTimeout(() => { initAdmin(); }, 100);
   } else {
