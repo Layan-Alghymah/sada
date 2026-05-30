@@ -264,7 +264,7 @@ function initAdmin() {
 /* ===== ADMIN NAVIGATION ===== */
 const screenTitles = {
   dashboard:'لوحة التحكم', import:'استيراد الشكاوى', analyze:'تحليل المشاعر',
-  trends:'الاتجاهات الزمنية', topics:'الموضوعات المتكررة', alerts:'التنبيهات',
+  trends:'الاتجاهات الزمنية', topics:'المواضيع المتكررة', alerts:'التنبيهات',
   report:'تقرير الإدارة', inbox:'سجل الشكاوى', detail:'تفاصيل شكوى',
   requests:'إدارة الطلبات والمعاملات'
 };
