@@ -221,7 +221,7 @@ const screenTitles = {
   dashboard:'لوحة التحكم', import:'استيراد الشكاوى', analyze:'تحليل المشاعر',
   trends:'الاتجاهات الزمنية', topics:'الموضوعات المتكررة', alerts:'التنبيهات',
   report:'تقرير الإدارة', inbox:'سجل الشكاوى', detail:'تفاصيل شكوى',
-  permissions:'الصلاحيات والتصفية', requests:'إدارة الطلبات والمعاملات'
+  requests:'إدارة الطلبات والمعاملات'
 };
 
 function navigateTo(screen) {
@@ -237,7 +237,6 @@ function navigateTo(screen) {
   if (screen === 'topics')      renderTopicsScreen();
   if (screen === 'alerts')      renderAlertsScreen();
   if (screen === 'report')      { initReportScreen(); }
-  if (screen === 'permissions') renderPermissionsChips();
   if (screen === 'requests')    renderRequestsScreen();
   document.getElementById('page-admin')?.querySelector('.main-area')?.scrollTo({ top:0 });
 }
