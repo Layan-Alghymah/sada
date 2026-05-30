@@ -1164,6 +1164,13 @@ const TRACKING_DATA = [
   { ref:'SDA-R-2026-8899', type:'طلب',     title:'طلب تمديد شبكة الإنترنت لحي العزيزية',            phone:'0588765432', status:'جديد',           date:'2026-05-29', lastUpdate:'2026-05-29', notes:'تم استلام الطلب وتحويله للجهة المختصة للدراسة.' },
 ];
 
+window.fillTrackDemo = function(ref, phone) {
+  document.getElementById('trackRef').value   = ref;
+  document.getElementById('trackPhone').value = phone;
+  document.getElementById('trackError').textContent = '';
+  document.getElementById('trackResult').style.display = 'none';
+};
+
 window.lookupTransaction = function() {
   const refVal   = document.getElementById('trackRef').value.trim().toUpperCase();
   const phoneVal = document.getElementById('trackPhone').value.trim();
