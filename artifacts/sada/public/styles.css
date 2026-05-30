@@ -580,6 +580,8 @@ textarea.field-input { height: auto; padding: 10px 12px; resize: vertical; }
 .topic-count { font-size: .76rem; font-weight: 700; color: var(--text-muted); }
 .topic-bar-wrap { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
 .topic-bar-fill { height: 100%; background: var(--green); border-radius: 3px; transition: width .6s ease; }
+.topic-bar-fill.req-bar { background: #2E7D32; }
+.topic-count.req-count { color: #2E7D32; }
 .rising-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
 .rising-item:last-child { border-bottom: none; }
 .rising-name { font-size: .85rem; font-weight: 600; color: var(--text); }

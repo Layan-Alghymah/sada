@@ -1206,6 +1206,14 @@
 
               <div class="card">
                 <div class="card-header">
+                  <div class="card-title">الطلبات الأكثر تكراراً</div>
+                  <span class="badge" style="background:#E8F5E9;color:#2E7D32;font-size:11px;padding:2px 8px;border-radius:20px;">طلبات</span>
+                </div>
+                <div class="card-body" id="topicsRequestsList"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
                   <div class="card-title">المواضيع الأكثر تصاعداً في الشكاوى</div>
                   <span class="badge negative">تحتاج متابعة</span>
                 </div>
@@ -2398,10 +2406,10 @@ function renderTopicsScreen() {
   const sortedCmp = Object.entries(cmpMap).sort((a, b) => b[1] - a[1]).slice(0, 7);
   const maxCmp = sortedCmp[0]?.[1] || 1;
 
-  /* ── حساب عدد الطلبات لكل موضوع ── */
+  /* ── حساب عدد الطلبات لكل موضوع (مجموع حقل count) ── */
   const reqMap = {};
   REQUESTS_DATA.filter(r => r.type === 'طلب' && r.topic)
-    .forEach(r => { reqMap[r.topic] = (reqMap[r.topic] || 0) + 1; });
+    .forEach(r => { reqMap[r.topic] = (reqMap[r.topic] || 0) + (r.count || 1); });
   const sortedReq = Object.entries(reqMap).sort((a, b) => b[1] - a[1]).slice(0, 7);
   const maxReq = sortedReq[0]?.[1] || 1;
 
@@ -2417,6 +2425,17 @@ function renderTopicsScreen() {
       : EMPTY('لا توجد بيانات شكاوى حتى الآن');
   }
 
+  /* ── الطلبات الأكثر تكراراً ── */
+  const reqList = document.getElementById('topicsRequestsList');
+  if (reqList) {
+    reqList.innerHTML = sortedReq.length
+      ? sortedReq.map(([name, count]) => `
+          <div class="topic-row">
+            <div class="topic-row-header"><span class="topic-name">${name}</span><span class="topic-count req-count">${count} طلب</span></div>
+            <div class="topic-bar-wrap"><div class="topic-bar-fill req-bar" style="width:${Math.round(count/maxReq*100)}%"></div></div>
+          </div>`).join('')
+      : EMPTY('لا توجد بيانات طلبات حتى الآن');
+  }
 
   /* ── المواضيع الأكثر تصاعداً في الشكاوى ── */
   const rising = document.getElementById('topicsRisingList');
@@ -2926,28 +2945,28 @@ function mockPhone(seed) {
 /* ===== REQUESTS MODULE — MOCK DATA ===== */
 const REQUESTS_DATA = [
   // 22 طلبات خدمة (مع topic + district)
-  { id:'SDA-R-001', type:'طلب', title:'طلب إصلاح إنارة شارع الملك فهد', topic:'إنارة الشوارع', district:'حي الأمير سلطان', dept:'بلدية عرعر', priority:'high', status:'قيد التنفيذ', date:'2026-05-28', city:'عرعر' },
-  { id:'SDA-R-002', type:'طلب', title:'طلب زيادة حاويات النفايات في حي الروضة', topic:'إدارة النفايات', district:'حي الروضة', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-27', city:'عرعر' },
-  { id:'SDA-R-003', type:'طلب', title:'طلب صيانة الحديقة العامة في حي الصفا', topic:'الحدائق والمنتزهات', district:'حي الصفا', dept:'أمانة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-26', city:'عرعر' },
-  { id:'SDA-R-004', type:'طلب', title:'طلب إنشاء ممر مشاة أمام المدرسة الابتدائية', topic:'حالة الطرق', district:'حي المروج', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-25', city:'رفحاء' },
-  { id:'SDA-R-005', type:'طلب', title:'طلب تمديد شبكة الإنارة في الحي الجديد', topic:'إنارة الشوارع', district:'الحي الجديد', dept:'الشركة السعودية للكهرباء', priority:'high', status:'قيد التنفيذ', date:'2026-05-24', city:'طريف' },
-  { id:'SDA-R-006', type:'طلب', title:'طلب تحسين مرفق الملعب الشعبي', topic:'الحدائق والمنتزهات', district:'حي الأمير فهد', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-23', city:'رفحاء' },
-  { id:'SDA-R-007', type:'طلب', title:'طلب رصف الطريق الترابي بين حيي النزهة والواحة', topic:'حالة الطرق', district:'حي النزهة', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-22', city:'عرعر' },
-  { id:'SDA-R-008', type:'طلب', title:'طلب تركيب كاميرات مراقبة في الشارع الرئيسي', topic:'خدمات إلكترونية', district:'حي السلام', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-21', city:'العويقيلة' },
-  { id:'SDA-R-009', type:'طلب', title:'طلب صيانة شبكة الصرف الصحي في الحي القديم', topic:'إدارة النفايات', district:'الحي القديم', dept:'بلدية رفحاء', priority:'high', status:'مكتمل', date:'2026-05-20', city:'رفحاء' },
-  { id:'SDA-R-010', type:'طلب', title:'طلب توفير مواقف سيارات إضافية قرب السوق الشعبي', topic:'حالة الطرق', district:'حي التجاري', dept:'بلدية طريف', priority:'medium', status:'قيد المراجعة', date:'2026-05-19', city:'طريف' },
-  { id:'SDA-R-011', type:'طلب', title:'طلب تشجير الشوارع الرئيسية في المدينة', topic:'الحدائق والمنتزهات', district:'وسط المدينة', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-18', city:'عرعر' },
-  { id:'SDA-R-012', type:'طلب', title:'طلب إصلاح الرصيف التالف أمام المستشفى العام', topic:'حالة الطرق', district:'حي المستشفى', dept:'بلدية عرعر', priority:'high', status:'قيد التنفيذ', date:'2026-05-17', city:'عرعر' },
-  { id:'SDA-R-013', type:'طلب', title:'طلب تركيب مظلات في موقف الحافلات المدرسية', topic:'حالة الطرق', district:'حي المدارس', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'مغلق', date:'2026-05-16', city:'طريف' },
-  { id:'SDA-R-014', type:'طلب', title:'طلب صيانة الملعب الرياضي في حي النخيل', topic:'الحدائق والمنتزهات', district:'حي النخيل', dept:'أمانة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-15', city:'العويقيلة' },
-  { id:'SDA-R-015', type:'طلب', title:'طلب نظافة الشارع الجانبي خلف السوق الشعبي', topic:'نظافة الأحياء', district:'حي السوق', dept:'بلدية رفحاء', priority:'low', status:'مكتمل', date:'2026-05-14', city:'رفحاء' },
-  { id:'SDA-R-016', type:'طلب', title:'طلب سفلتة شارع الأمير فيصل', topic:'حالة الطرق', district:'حي الأمير فيصل', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-13', city:'عرعر' },
-  { id:'SDA-R-017', type:'طلب', title:'طلب إصلاح إنارة حي النزهة المعطلة', topic:'إنارة الشوارع', district:'حي النزهة', dept:'الشركة السعودية للكهرباء', priority:'high', status:'قيد التنفيذ', date:'2026-05-12', city:'رفحاء' },
-  { id:'SDA-R-018', type:'طلب', title:'طلب تنظيف الحي السكني بعد هطول الأمطار', topic:'نظافة الأحياء', district:'حي الأمير محمد', dept:'بلدية عرعر', priority:'medium', status:'مكتمل', date:'2026-05-11', city:'عرعر' },
-  { id:'SDA-R-019', type:'طلب', title:'طلب استخراج رخصة بناء للطابق الإضافي', topic:'رخص البناء', district:'حي الروضة', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-10', city:'عرعر' },
-  { id:'SDA-R-020', type:'طلب', title:'طلب إصلاح إنارة شارع التحلية', topic:'إنارة الشوارع', district:'حي التحلية', dept:'الشركة السعودية للكهرباء', priority:'medium', status:'جديد', date:'2026-05-09', city:'طريف' },
-  { id:'SDA-R-021', type:'طلب', title:'طلب زيادة تكرار رحلات جمع النفايات', topic:'إدارة النفايات', district:'حي الملك فهد', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-08', city:'عرعر' },
-  { id:'SDA-R-022', type:'طلب', title:'طلب نظافة الحي السكني بعد فعاليات المهرجان', topic:'نظافة الأحياء', district:'حي السلام', dept:'بلدية رفحاء', priority:'low', status:'مكتمل', date:'2026-05-07', city:'رفحاء' },
+  { id:'SDA-R-001', type:'طلب', title:'طلب إصلاح إنارة شارع الملك فهد', topic:'إنارة الشوارع', district:'حي الأمير سلطان', dept:'بلدية عرعر', priority:'high', status:'قيد التنفيذ', date:'2026-05-28', city:'عرعر', count:17 },
+  { id:'SDA-R-002', type:'طلب', title:'طلب زيادة حاويات النفايات في حي الروضة', topic:'إدارة النفايات', district:'حي الروضة', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-27', city:'عرعر', count:14 },
+  { id:'SDA-R-003', type:'طلب', title:'طلب صيانة الحديقة العامة في حي الصفا', topic:'الحدائق والمنتزهات', district:'حي الصفا', dept:'أمانة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-26', city:'عرعر', count:12 },
+  { id:'SDA-R-004', type:'طلب', title:'طلب إنشاء ممر مشاة أمام المدرسة الابتدائية', topic:'حالة الطرق', district:'حي المروج', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-25', city:'رفحاء', count:15 },
+  { id:'SDA-R-005', type:'طلب', title:'طلب تمديد شبكة الإنارة في الحي الجديد', topic:'إنارة الشوارع', district:'الحي الجديد', dept:'الشركة السعودية للكهرباء', priority:'high', status:'قيد التنفيذ', date:'2026-05-24', city:'طريف', count:16 },
+  { id:'SDA-R-006', type:'طلب', title:'طلب تحسين مرفق الملعب الشعبي', topic:'الحدائق والمنتزهات', district:'حي الأمير فهد', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-23', city:'رفحاء', count:11 },
+  { id:'SDA-R-007', type:'طلب', title:'طلب رصف الطريق الترابي بين حيي النزهة والواحة', topic:'حالة الطرق', district:'حي النزهة', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-22', city:'عرعر', count:14 },
+  { id:'SDA-R-008', type:'طلب', title:'طلب تركيب كاميرات مراقبة في الشارع الرئيسي', topic:'خدمات إلكترونية', district:'حي السلام', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-21', city:'العويقيلة', count:18 },
+  { id:'SDA-R-009', type:'طلب', title:'طلب صيانة شبكة الصرف الصحي في الحي القديم', topic:'إدارة النفايات', district:'الحي القديم', dept:'بلدية رفحاء', priority:'high', status:'مكتمل', date:'2026-05-20', city:'رفحاء', count:13 },
+  { id:'SDA-R-010', type:'طلب', title:'طلب توفير مواقف سيارات إضافية قرب السوق الشعبي', topic:'حالة الطرق', district:'حي التجاري', dept:'بلدية طريف', priority:'medium', status:'قيد المراجعة', date:'2026-05-19', city:'طريف', count:12 },
+  { id:'SDA-R-011', type:'طلب', title:'طلب تشجير الشوارع الرئيسية في المدينة', topic:'الحدائق والمنتزهات', district:'وسط المدينة', dept:'أمانة الحدود الشمالية', priority:'low', status:'جديد', date:'2026-05-18', city:'عرعر', count:11 },
+  { id:'SDA-R-012', type:'طلب', title:'طلب إصلاح الرصيف التالف أمام المستشفى العام', topic:'حالة الطرق', district:'حي المستشفى', dept:'بلدية عرعر', priority:'high', status:'قيد التنفيذ', date:'2026-05-17', city:'عرعر', count:16 },
+  { id:'SDA-R-013', type:'طلب', title:'طلب تركيب مظلات في موقف الحافلات المدرسية', topic:'حالة الطرق', district:'حي المدارس', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'مغلق', date:'2026-05-16', city:'طريف', count:14 },
+  { id:'SDA-R-014', type:'طلب', title:'طلب صيانة الملعب الرياضي في حي النخيل', topic:'الحدائق والمنتزهات', district:'حي النخيل', dept:'أمانة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-15', city:'العويقيلة', count:11 },
+  { id:'SDA-R-015', type:'طلب', title:'طلب نظافة الشارع الجانبي خلف السوق الشعبي', topic:'نظافة الأحياء', district:'حي السوق', dept:'بلدية رفحاء', priority:'low', status:'مكتمل', date:'2026-05-14', city:'رفحاء', count:11 },
+  { id:'SDA-R-016', type:'طلب', title:'طلب سفلتة شارع الأمير فيصل', topic:'حالة الطرق', district:'حي الأمير فيصل', dept:'هيئة الطرق', priority:'high', status:'قيد المراجعة', date:'2026-05-13', city:'عرعر', count:13 },
+  { id:'SDA-R-017', type:'طلب', title:'طلب إصلاح إنارة حي النزهة المعطلة', topic:'إنارة الشوارع', district:'حي النزهة', dept:'الشركة السعودية للكهرباء', priority:'high', status:'قيد التنفيذ', date:'2026-05-12', city:'رفحاء', count:15 },
+  { id:'SDA-R-018', type:'طلب', title:'طلب تنظيف الحي السكني بعد هطول الأمطار', topic:'نظافة الأحياء', district:'حي الأمير محمد', dept:'بلدية عرعر', priority:'medium', status:'مكتمل', date:'2026-05-11', city:'عرعر', count:10 },
+  { id:'SDA-R-019', type:'طلب', title:'طلب استخراج رخصة بناء للطابق الإضافي', topic:'رخص البناء', district:'حي الروضة', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-10', city:'عرعر', count:24 },
+  { id:'SDA-R-020', type:'طلب', title:'طلب إصلاح إنارة شارع التحلية', topic:'إنارة الشوارع', district:'حي التحلية', dept:'الشركة السعودية للكهرباء', priority:'medium', status:'جديد', date:'2026-05-09', city:'طريف', count:14 },
+  { id:'SDA-R-021', type:'طلب', title:'طلب زيادة تكرار رحلات جمع النفايات', topic:'إدارة النفايات', district:'حي الملك فهد', dept:'بلدية عرعر', priority:'medium', status:'قيد المراجعة', date:'2026-05-08', city:'عرعر', count:11 },
+  { id:'SDA-R-022', type:'طلب', title:'طلب نظافة الحي السكني بعد فعاليات المهرجان', topic:'نظافة الأحياء', district:'حي السلام', dept:'بلدية رفحاء', priority:'low', status:'مكتمل', date:'2026-05-07', city:'رفحاء', count:10 },
   // 10 اقتراحات
   { id:'SDA-S-001', type:'اقتراح', title:'اقتراح زيادة التشجير في الأحياء السكنية', dept:'أمانة الحدود الشمالية', priority:'low', status:'قيد المراجعة', date:'2026-05-28', city:'عرعر' },
   { id:'SDA-S-002', type:'اقتراح', title:'اقتراح تطوير التطبيق الإلكتروني للخدمات البلدية', dept:'إمارة منطقة الحدود الشمالية', priority:'medium', status:'جديد', date:'2026-05-26', city:'عرعر' },
