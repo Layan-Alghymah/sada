@@ -779,17 +779,35 @@ window.clearInboxFilters = function() {
 function renderInboxTable() {
   const filtered=getFilteredComplaints();
   const total=filtered.length;
-  const totalPages=Math.ceil(total/PAGE_SIZE);
+  const totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
   const slice=filtered.slice((inboxPage-1)*PAGE_SIZE, inboxPage*PAGE_SIZE);
   const tbody=document.getElementById('inboxTableBody');
   if(!tbody) return;
+
+  if(total===0){
+    const colCount=8;
+    const isAlertFilter=!!activeAlertFilters;
+    tbody.innerHTML=`<tr><td colspan="${colCount}" style="text-align:center;padding:36px 20px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--text-muted);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="36" height="36" style="opacity:.4"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <strong style="font-size:.9rem;color:var(--text);">لا توجد شكاوى مطابقة للفلاتر الحالية</strong>
+        ${isAlertFilter?`<span style="font-size:.8rem;">جرّب <button onclick="clearInboxFilters()" style="color:var(--green);background:none;border:none;cursor:pointer;font-weight:700;font-family:inherit;font-size:.8rem;text-decoration:underline;">مسح الفلاتر</button> أو تعديل معايير البحث</span>`:''}
+      </div>
+    </td></tr>`;
+    /* Update banner count if visible */
+    const countEl=document.getElementById('inboxAlertCount');
+    if(countEl&&activeAlertFilters) countEl.textContent='لا توجد شكاوى مطابقة للتنبيه المحدد';
+    renderPagination(0,1);
+    return;
+  }
+
   tbody.innerHTML=slice.map(c=>`
     <tr onclick="openDetail('${c.id}')">
       <td><span class="row-id">${c.id}</span></td>
       <td><span class="complaint-excerpt">${c.text}</span></td>
       <td>${sentimentBadge(c.sentiment)}</td>
       <td>${c.topic}</td>
-      <td>${c.district}</td>
+      <td>${c.district||'—'}</td>
       <td>${priorityBadge(c.priority)}</td>
       <td>${formatDate(c.date)}</td>
       <td>${statusBadge(c.status)}</td>

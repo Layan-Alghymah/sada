@@ -1,0 +1,131 @@
+Fix mock data consistency between alerts and complaint log.
+
+Do NOT rebuild the app.
+Do NOT change the UI design.
+Focus only on mock data and filtering logic.
+
+CURRENT PROBLEM:
+When clicking an alert, the app navigates to "سجل الشكاوى" with filters applied, but the result is 0 complaints. This is incorrect and makes the prototype look fake.
+
+REQUIREMENT:
+Every alert must have matching complaints in the mock dataset.
+
+==================================================
+ALERT TO DATA MAPPING
+==================================================
+
+For each alert, ensure at least 8 to 15 matching complaint records exist.
+
+Alert 1:
+Title: ارتفاع شكاوى الإنارة بنسبة 45% خلال أسبوع
+Filters:
+- topic = إنارة الشوارع
+- priority = حرج
+Expected result:
+At least 12 matching complaints.
+
+Alert 2:
+Title: تكرار شكاوى النظافة في حي الروضة، عرعر
+Filters:
+- topic = نظافة الأحياء
+- city = عرعر
+- district = حي الروضة
+- priority = متوسطة
+Expected result:
+At least 10 matching complaints.
+
+Alert 3:
+Title: تصاعد الشكاوى السلبية حول الخدمات الإلكترونية
+Filters:
+- topic = الخدمات الإلكترونية
+- sentiment = سلبية
+- priority = منخفضة
+Expected result:
+At least 8 matching complaints.
+
+==================================================
+MOCK DATA RULES
+==================================================
+
+Update the complaint mock data so each complaint record uses consistent exact values.
+
+Use these exact values:
+
+Topics:
+- إنارة الشوارع
+- نظافة الأحياء
+- حالة الطرق والحفريات
+- الحدائق والمنتزهات
+- الخدمات الإلكترونية
+- رخص البناء
+
+Priorities:
+- حرج
+- متوسطة
+- منخفضة
+
+Sentiments:
+- إيجابية
+- سلبية
+- محايدة
+
+Cities:
+- عرعر
+- رفحاء
+- طريف
+- العويقيلة
+
+Districts:
+- حي الروضة
+- حي الأمير سلطان
+- حي الجامعة
+- حي الفيصلية
+- حي النخيل
+- حي السلام
+
+==================================================
+FILTER LOGIC
+==================================================
+
+Make sure filtering uses exact matching or normalized matching.
+
+Normalize Arabic values before comparison:
+- trim whitespace
+- handle "متوسط" and "متوسطة" as the same
+- handle "سلبي" and "سلبية" as the same
+- handle "إيجابي" and "إيجابية" as the same
+- handle "الإنارة" and "إنارة الشوارع" as related if needed
+
+But preferably standardize mock data to exact values.
+
+==================================================
+VISUAL FEEDBACK
+==================================================
+
+When user arrives from an alert:
+
+Show message:
+"تم عرض [number] شكوى مرتبطة بالتنبيه المحدد"
+
+If number is 0, do NOT leave empty table silently.
+Instead show:
+"لا توجد شكاوى مطابقة للفلاتر الحالية"
+and suggest:
+"جرّب مسح الفلاتر أو تعديل معايير البحث"
+
+But the main requirement is:
+Alert links should return matching results, not 0.
+
+==================================================
+FINAL CHECK
+==================================================
+
+Verify:
+1. Clicking critical lighting alert shows 12+ complaints.
+2. Clicking medium cleanliness alert shows 10+ complaints.
+3. Clicking low electronic services alert shows 8+ complaints.
+4. Filter chips match the actual data.
+5. Complaint count in the sidebar remains reasonable.
+6. Complaint details still open correctly from filtered results.
+7. No Najran references appear.
+8. All data belongs to إمارة منطقة الحدود الشمالية.
