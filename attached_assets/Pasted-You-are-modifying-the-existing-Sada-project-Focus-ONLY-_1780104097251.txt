@@ -1,0 +1,216 @@
+You are modifying the existing Sada project.
+
+Focus ONLY on the page:
+"تقرير الإدارة"
+
+Do NOT rebuild the whole app.
+Do NOT change the brand identity.
+Do NOT change the sidebar structure.
+Do NOT add backend.
+Do NOT remove existing pages.
+
+The management report page is one of the most important screens because decisions will be made based on it. It must look executive, reliable, printable, and exportable.
+
+==================================================
+MAIN GOAL
+==================================================
+
+Upgrade the "تقرير الإدارة" page into a professional executive report screen that can be exported to PDF and Excel from the frontend.
+
+The page should look like a real government management report.
+
+==================================================
+PAGE STRUCTURE
+==================================================
+
+The page should include:
+
+1. Report Header
+- Title: "تقرير الإدارة"
+- Subtitle: "تحليل شكاوى ومشاعر المستفيدين - إمارة منطقة الحدود الشمالية"
+- Report period: "مايو 2026"
+- Generated date: current date in Arabic format
+- Sada logo
+- Buttons:
+  - "تصدير PDF"
+  - "تصدير Excel"
+  - "طباعة"
+
+2. Executive Summary Card
+Include a strong executive summary:
+
+"خلال هذا الشهر تم تحليل 1,247 شكوى واردة من المستفيدين في إمارة منطقة الحدود الشمالية. بلغت نسبة المشاعر الإيجابية 42% مقارنة بـ 37% في الشهر الماضي، في حين انخفضت الشكاوى السلبية من 34% إلى 31%. تشير النتائج إلى تحسن ملموس في مستوى رضا المستفيدين مع استمرار الحاجة لمعالجة موضوعات الطرق والإنارة والنظافة."
+
+3. KPI Summary Row
+Add 5 executive KPI cards:
+- إجمالي الشكاوى: 1,247
+- المشاعر الإيجابية: 42%
+- المشاعر السلبية: 31%
+- الشكاوى الحرجة: 38
+- متوسط وقت الاستجابة: 2.3 يوم
+
+4. Top Issues Section
+Show "أبرز 5 موضوعات"
+Each issue should include:
+- Rank number
+- Topic name
+- Complaint count
+- Change compared to previous month
+- Highest affected district
+
+Topics:
+1. حالة الطرق والحفريات
+2. إنارة الشوارع
+3. نظافة الأحياء
+4. الحدائق والمنتزهات
+5. الخدمات الإلكترونية
+
+5. Recommended Actions Section
+Create action cards, not just text.
+
+Each action card should include:
+- Priority badge: عاجل / متوسط / عادي
+- Related topic
+- Action title
+- Action description
+- Expected impact
+
+Examples:
+- عاجل: تشكيل فريق طوارئ لمواقع الطرق المتكررة الشكوى
+- متوسط: جدولة صيانة شاملة لأعمدة الإنارة في حي الأمير سلطان
+- عادي: تعزيز مرور شاحنات النظافة في الأحياء المتأثرة
+
+6. Trends and Insights
+Add a section called:
+"الاستنتاجات التشغيلية"
+
+Show 4 insight cards:
+- ارتفاع شكاوى الطرق بنسبة 18%
+- انخفاض الشكاوى السلبية بنسبة 3%
+- حي الأمير سلطان الأعلى في بلاغات الإنارة
+- النظافة مستقرة لكنها متكررة في أحياء عرعر ورفحاء
+
+7. Charts Section
+Add printable charts:
+- Bar chart for top topics
+- Donut chart for sentiment distribution
+- Line chart for monthly trend
+
+Use existing Chart.js if already installed.
+
+8. District Analysis
+Add table:
+- المدينة / الحي
+- عدد الشكاوى
+- أعلى موضوع
+- مستوى الخطورة
+- الإجراء المقترح
+
+Rows:
+- عرعر - حي الأمير سلطان
+- عرعر - حي الروضة
+- رفحاء - حي الجامعة
+- طريف - حي الفيصلية
+- العويقيلة - حي النخيل
+
+9. Final Decision Support Section
+Add a clear section titled:
+"مؤشرات داعمة للقرار"
+
+Include:
+- الأولوية الأولى: معالجة الطرق والحفريات
+- الأولوية الثانية: تحسين إنارة الشوارع
+- الأولوية الثالثة: رفع كفاءة النظافة في الأحياء المتكررة
+- مؤشر عام: تحسن محدود في الرضا يتطلب متابعة شهرية
+
+==================================================
+EXPORT REQUIREMENTS
+==================================================
+
+Make export buttons actually work on the frontend.
+
+1. PDF Export:
+- Use browser print or html2pdf.js library.
+- If using library, include CDN only.
+- Button "تصدير PDF" should export the report content area only, not the sidebar.
+- File name:
+  sada-management-report-may-2026.pdf
+
+2. Print:
+- Button "طباعة" should call window.print()
+- Add print CSS:
+  - Hide sidebar
+  - Hide top navigation
+  - Hide buttons
+  - Make report full width
+  - White background
+  - Keep Arabic RTL formatting
+  - Avoid cutting cards badly across pages
+
+3. Excel Export:
+- Use SheetJS/xlsx CDN if needed.
+- Button "تصدير Excel" should export structured report data:
+  - KPIs
+  - Top issues
+  - Recommended actions
+  - District analysis
+- File name:
+  sada-management-report-may-2026.xlsx
+
+If Excel library is unavailable, implement CSV export as fallback but keep the button label "تصدير Excel".
+
+==================================================
+PRINT/PDF DESIGN RULES
+==================================================
+
+The report must look good both on screen and when exported.
+
+Add a dedicated report container:
+id="management-report-export"
+
+Only this container should be exported.
+
+For print mode:
+- Use A4-friendly layout.
+- Remove dark sidebar.
+- Remove navigation.
+- Use compact cards.
+- Keep headings clear.
+- Avoid overly wide charts.
+- Ensure text remains readable.
+
+==================================================
+IMPORTANT TECHNICAL RULES
+==================================================
+
+- No backend.
+- No database.
+- No paid APIs.
+- Frontend only.
+- Keep all data mock/static for now.
+- Do not expose any API keys.
+- Do not use English UI labels.
+- Do not mention Najran anywhere.
+- Organization must be:
+  "إمارة منطقة الحدود الشمالية"
+- Product must remain:
+  "صدى"
+
+==================================================
+FINAL CHECK
+==================================================
+
+After implementation verify:
+
+1. PDF export works.
+2. Excel/CSV export works.
+3. Print works.
+4. Sidebar is hidden in print/PDF.
+5. Report content does not mention Najran.
+6. Report looks professional and executive.
+7. Buttons do not break the layout.
+8. Arabic RTL remains correct.
+9. Charts render correctly before export.
+10. File names are correct.
+
+Only modify what is needed for the management report page and export functionality.

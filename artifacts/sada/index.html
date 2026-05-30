@@ -12,6 +12,8 @@
     />
     <link rel="stylesheet" href="/styles.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
     <script>
       function showPage(page, e) {
         if (e) e.preventDefault();
@@ -974,112 +976,302 @@
 
           <!-- Management Report -->
           <main class="screen" id="screen-report">
-            <div class="report-layout">
-              <div class="card executive-card">
-                <div class="card-header">
-                  <div class="card-title">الملخص التنفيذي — مايو 2026</div>
-                  <div class="report-actions">
-                    <button
-                      class="btn btn-export"
-                      onclick="showToast('جاري تصدير التقرير بصيغة PDF...')"
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        width="16"
-                        height="16"
-                      >
-                        <path
-                          d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
-                        />
-                        <polyline points="14 2 14 8 20 8" />
-                      </svg>
-                      PDF
-                    </button>
-                    <button
-                      class="btn btn-export-excel"
-                      onclick="showToast('جاري تصدير البيانات بصيغة Excel...')"
-                    >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        width="16"
-                        height="16"
-                      >
-                        <rect x="3" y="3" width="18" height="18" rx="2" />
-                        <path d="M3 9h18M3 15h18M9 3v18" />
-                      </svg>
-                      Excel
-                    </button>
+            <div id="management-report-export" class="rpt-root">
+
+              <!-- ① Report Header -->
+              <div class="rpt-header-card">
+                <div class="rpt-header-left">
+                  <div class="rpt-logo-wrap">
+                    <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" width="44" height="44">
+                      <circle cx="22" cy="22" r="22" fill="#004D40"/>
+                      <circle cx="22" cy="22" r="14" stroke="white" stroke-width="2.5" fill="none" opacity=".8"/>
+                      <circle cx="22" cy="22" r="7" fill="white" fill-opacity=".25"/>
+                      <circle cx="22" cy="22" r="3" fill="white"/>
+                    </svg>
+                  </div>
+                  <div class="rpt-header-titles">
+                    <h1 class="rpt-main-title">تقرير الإدارة</h1>
+                    <p class="rpt-main-sub">تحليل شكاوى ومشاعر المستفيدين — إمارة منطقة الحدود الشمالية</p>
+                    <p class="rpt-meta-line">الفترة: <strong>مايو 2026</strong> &nbsp;|&nbsp; تاريخ الإصدار: <strong id="rptDate"></strong> &nbsp;|&nbsp; المرجع: <strong>RPT-05-2026</strong></p>
                   </div>
                 </div>
-                <div class="card-body">
-                  <p class="exec-summary">
-                    خلال هذا الشهر تم تحليل <strong>1,247</strong> شكوى وارد من
-                    المستفيدين في إمارة منطقة الحدود الشمالية. بلغت نسبة
-                    المشاعر الإيجابية <strong>42%</strong> مقارنةً بـ 37% الشهر
-                    الماضي، في حين انخفضت الشكاوى السلبية من 34% إلى
-                    <strong>31%</strong>. يُشير هذا إلى تحسن ملموس في مستوى رضا
-                    المستفيدين.
-                  </p>
+                <div class="rpt-header-actions no-print">
+                  <button class="btn btn-outline rpt-btn" onclick="window.print()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    طباعة
+                  </button>
+                  <button class="btn rpt-btn rpt-excel-btn" onclick="exportReportExcel()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+                    تصدير Excel
+                  </button>
+                  <button class="btn btn-primary rpt-btn" onclick="exportReportPDF()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    تصدير PDF
+                  </button>
                 </div>
               </div>
+
+              <!-- ② Executive Summary -->
+              <div class="card rpt-exec-card">
+                <div class="rpt-section-badge">الملخص التنفيذي</div>
+                <p class="exec-summary">
+                  خلال هذا الشهر تم تحليل <strong>1,247</strong> شكوى واردة من المستفيدين في إمارة منطقة الحدود الشمالية.
+                  بلغت نسبة المشاعر الإيجابية <strong>42%</strong> مقارنةً بـ 37% في الشهر الماضي، في حين انخفضت الشكاوى السلبية من 34% إلى <strong>31%</strong>.
+                  تشير النتائج إلى تحسن ملموس في مستوى رضا المستفيدين مع استمرار الحاجة لمعالجة ملف الطرق والإنارة كأولوية قصوى.
+                  يُوصى باتخاذ إجراءات فورية في حي الأمير سلطان بعرعر وحي الجامعة برفحاء لوقف تصاعد الشكاوى المتكررة.
+                </p>
+              </div>
+
+              <!-- ③ KPI Row -->
+              <div class="rpt-kpi-row">
+                <div class="rpt-kpi-card">
+                  <div class="rpt-kpi-label">إجمالي الشكاوى</div>
+                  <div class="rpt-kpi-val">1,247</div>
+                  <div class="rpt-kpi-delta rpt-delta-warn">↑ 8% عن الشهر الماضي</div>
+                </div>
+                <div class="rpt-kpi-card rpt-kpi-pos">
+                  <div class="rpt-kpi-label">المشاعر الإيجابية</div>
+                  <div class="rpt-kpi-val">42%</div>
+                  <div class="rpt-kpi-delta rpt-delta-up">↑ 5% تحسن</div>
+                </div>
+                <div class="rpt-kpi-card rpt-kpi-neg">
+                  <div class="rpt-kpi-label">المشاعر السلبية</div>
+                  <div class="rpt-kpi-val">31%</div>
+                  <div class="rpt-kpi-delta rpt-delta-down">↓ 3% انخفاض</div>
+                </div>
+                <div class="rpt-kpi-card rpt-kpi-warn">
+                  <div class="rpt-kpi-label">الشكاوى الحرجة</div>
+                  <div class="rpt-kpi-val">38</div>
+                  <div class="rpt-kpi-delta rpt-delta-warn">↑ 4 شكاوى</div>
+                </div>
+                <div class="rpt-kpi-card">
+                  <div class="rpt-kpi-label">متوسط وقت الاستجابة</div>
+                  <div class="rpt-kpi-val">2.3 <span class="rpt-kpi-unit">يوم</span></div>
+                  <div class="rpt-kpi-delta rpt-delta-down">↓ 0.4 تحسن</div>
+                </div>
+              </div>
+
+              <!-- ④ Top Issues + Actions -->
               <div class="report-grid">
                 <div class="card">
                   <div class="card-header">
-                    <div class="card-title">أبرز 3 مشكلات</div>
+                    <div class="card-title">أبرز 5 موضوعات</div>
+                    <span class="rpt-section-badge">مايو 2026</span>
                   </div>
                   <div class="card-body">
-                    <div class="report-issue">
+                    <div class="rpt-issue-row">
                       <span class="issue-num">01</span>
-                      <div>
+                      <div class="rpt-issue-body">
                         <strong>حالة الطرق والحفريات</strong>
-                        <p>245 شكوى — ازدياد بنسبة 18% مقارنة بالشهر الماضي</p>
+                        <p>245 شكوى &nbsp;·&nbsp; <span class="rpt-delta-warn">↑18%</span> &nbsp;·&nbsp; عرعر — حي الأمير سلطان</p>
                       </div>
+                      <div class="rpt-issue-bar-wrap"><div class="rpt-issue-bar" style="width:82%"></div></div>
                     </div>
-                    <div class="report-issue">
+                    <div class="rpt-issue-row">
                       <span class="issue-num">02</span>
-                      <div>
+                      <div class="rpt-issue-body">
                         <strong>إنارة الشوارع</strong>
-                        <p>198 شكوى — ارتفاع ملحوظ في حي الأمير سلطان</p>
+                        <p>198 شكوى &nbsp;·&nbsp; <span class="rpt-delta-warn">↑12%</span> &nbsp;·&nbsp; عرعر — حي الروضة</p>
                       </div>
+                      <div class="rpt-issue-bar-wrap"><div class="rpt-issue-bar" style="width:66%"></div></div>
                     </div>
-                    <div class="report-issue">
+                    <div class="rpt-issue-row">
                       <span class="issue-num">03</span>
-                      <div>
+                      <div class="rpt-issue-body">
                         <strong>نظافة الأحياء</strong>
-                        <p>187 شكوى — تركز في أحياء عرعر ورفحاء</p>
+                        <p>187 شكوى &nbsp;·&nbsp; <span class="rpt-delta-neutral">→ مستقر</span> &nbsp;·&nbsp; عرعر ورفحاء</p>
                       </div>
+                      <div class="rpt-issue-bar-wrap"><div class="rpt-issue-bar" style="width:63%"></div></div>
+                    </div>
+                    <div class="rpt-issue-row">
+                      <span class="issue-num">04</span>
+                      <div class="rpt-issue-body">
+                        <strong>الحدائق والمنتزهات</strong>
+                        <p>134 شكوى &nbsp;·&nbsp; <span class="rpt-delta-down">↓5%</span> &nbsp;·&nbsp; طريف — حي الفيصلية</p>
+                      </div>
+                      <div class="rpt-issue-bar-wrap"><div class="rpt-issue-bar" style="width:45%"></div></div>
+                    </div>
+                    <div class="rpt-issue-row" style="border-bottom:none;">
+                      <span class="issue-num">05</span>
+                      <div class="rpt-issue-body">
+                        <strong>الخدمات الإلكترونية</strong>
+                        <p>87 شكوى &nbsp;·&nbsp; <span class="rpt-delta-warn">↑7%</span> &nbsp;·&nbsp; العويقيلة — حي النخيل</p>
+                      </div>
+                      <div class="rpt-issue-bar-wrap"><div class="rpt-issue-bar" style="width:29%"></div></div>
                     </div>
                   </div>
                 </div>
+
                 <div class="card">
                   <div class="card-header">
                     <div class="card-title">الإجراءات الموصى بها</div>
+                    <span class="rpt-section-badge rpt-badge-action">3 إجراءات</span>
                   </div>
-                  <div class="card-body">
-                    <div class="report-action">
-                      <div class="ra-priority high">عاجل</div>
-                      <p>
-                        تشكيل فريق طوارئ لإصلاح الطرق في المناطق ذات الشكاوى
-                        العالية
-                      </p>
+                  <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="rpt-action-card rpt-action-high">
+                      <div class="rpt-action-top">
+                        <span class="ra-priority high">عاجل</span>
+                        <span class="rpt-action-topic">حالة الطرق</span>
+                      </div>
+                      <div class="rpt-action-title">تشكيل فريق طوارئ لمواقع الطرق المتكررة</div>
+                      <p class="rpt-action-desc">نشر فرق ميدانية في حي الأمير سلطان وحي الوادي بعرعر لمعالجة الحفريات وإعادة الرصف</p>
+                      <div class="rpt-action-impact">الأثر المتوقع: تقليل شكاوى الطرق بنسبة 40%</div>
                     </div>
-                    <div class="report-action">
-                      <div class="ra-priority medium">متوسط</div>
-                      <p>جدولة صيانة شاملة لأعمدة الإنارة في حي الأمير سلطان</p>
+                    <div class="rpt-action-card rpt-action-medium">
+                      <div class="rpt-action-top">
+                        <span class="ra-priority medium">متوسط</span>
+                        <span class="rpt-action-topic">إنارة الشوارع</span>
+                      </div>
+                      <div class="rpt-action-title">جدولة صيانة شاملة لأعمدة الإنارة</div>
+                      <p class="rpt-action-desc">تفحص وإصلاح أعمدة الإنارة في حي الأمير سلطان ورفحاء خلال أسبوعين</p>
+                      <div class="rpt-action-impact">الأثر المتوقع: تحسين رضا السكان في الأحياء المتأثرة</div>
                     </div>
-                    <div class="report-action">
-                      <div class="ra-priority low">عادي</div>
-                      <p>تعزيز جدول مرور شاحنات النظافة في الأحياء المتأثرة</p>
+                    <div class="rpt-action-card rpt-action-low">
+                      <div class="rpt-action-top">
+                        <span class="ra-priority low">عادي</span>
+                        <span class="rpt-action-topic">نظافة الأحياء</span>
+                      </div>
+                      <div class="rpt-action-title">تعزيز جدول مرور شاحنات النظافة</div>
+                      <p class="rpt-action-desc">زيادة تكرار جمع النفايات في أحياء عرعر ورفحاء المتكررة في الشكاوى</p>
+                      <div class="rpt-action-impact">الأثر المتوقع: انخفاض تراكم الشكاوى في الأحياء المستهدفة</div>
                     </div>
                   </div>
                 </div>
               </div>
+
+              <!-- ⑤ Operational Insights -->
+              <div class="card">
+                <div class="card-header"><div class="card-title">الاستنتاجات التشغيلية</div></div>
+                <div class="card-body rpt-insights-grid">
+                  <div class="rpt-insight rpt-insight-neg">
+                    <div class="rpt-insight-icon">↑</div>
+                    <div>
+                      <div class="rpt-insight-val">+18%</div>
+                      <div class="rpt-insight-label">ارتفاع شكاوى الطرق</div>
+                    </div>
+                  </div>
+                  <div class="rpt-insight rpt-insight-pos">
+                    <div class="rpt-insight-icon">↓</div>
+                    <div>
+                      <div class="rpt-insight-val">-3%</div>
+                      <div class="rpt-insight-label">انخفاض الشكاوى السلبية</div>
+                    </div>
+                  </div>
+                  <div class="rpt-insight rpt-insight-warn">
+                    <div class="rpt-insight-icon">📍</div>
+                    <div>
+                      <div class="rpt-insight-val">عرعر</div>
+                      <div class="rpt-insight-label">حي الأمير سلطان الأعلى في بلاغات الإنارة</div>
+                    </div>
+                  </div>
+                  <div class="rpt-insight rpt-insight-neutral">
+                    <div class="rpt-insight-icon">↻</div>
+                    <div>
+                      <div class="rpt-insight-val">مستقرة</div>
+                      <div class="rpt-insight-label">النظافة متكررة في أحياء عرعر ورفحاء</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ⑥ Charts -->
+              <div class="rpt-charts-row">
+                <div class="card rpt-chart-card">
+                  <div class="card-header"><div class="card-title">أبرز الموضوعات</div></div>
+                  <div class="card-body"><canvas id="rptBarChart"></canvas></div>
+                </div>
+                <div class="card rpt-chart-card rpt-chart-sm">
+                  <div class="card-header"><div class="card-title">توزيع المشاعر</div></div>
+                  <div class="card-body"><canvas id="rptDonutChart"></canvas></div>
+                </div>
+                <div class="card rpt-chart-card">
+                  <div class="card-header"><div class="card-title">الاتجاه الشهري</div></div>
+                  <div class="card-body"><canvas id="rptLineChart"></canvas></div>
+                </div>
+              </div>
+
+              <!-- ⑦ District Table -->
+              <div class="card">
+                <div class="card-header"><div class="card-title">تحليل المناطق والأحياء</div></div>
+                <div style="overflow-x:auto;">
+                  <table class="rpt-table">
+                    <thead>
+                      <tr>
+                        <th>المدينة / الحي</th>
+                        <th>عدد الشكاوى</th>
+                        <th>أعلى موضوع</th>
+                        <th>مستوى الخطورة</th>
+                        <th>الإجراء المقترح</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong>عرعر</strong> — حي الأمير سلطان</td>
+                        <td>87</td>
+                        <td>إنارة الشوارع</td>
+                        <td><span class="ra-priority high">حرج</span></td>
+                        <td>إصلاح عاجل لأعمدة الإنارة</td>
+                      </tr>
+                      <tr>
+                        <td><strong>عرعر</strong> — حي الروضة</td>
+                        <td>62</td>
+                        <td>نظافة الأحياء</td>
+                        <td><span class="ra-priority medium">متوسط</span></td>
+                        <td>تكثيف جولات النظافة</td>
+                      </tr>
+                      <tr>
+                        <td><strong>رفحاء</strong> — حي الجامعة</td>
+                        <td>54</td>
+                        <td>حالة الطرق</td>
+                        <td><span class="ra-priority high">حرج</span></td>
+                        <td>رصف الطريق الرئيسي</td>
+                      </tr>
+                      <tr>
+                        <td><strong>طريف</strong> — حي الفيصلية</td>
+                        <td>41</td>
+                        <td>الحدائق والمنتزهات</td>
+                        <td><span class="ra-priority low">عادي</span></td>
+                        <td>صيانة أجهزة الحدائق</td>
+                      </tr>
+                      <tr>
+                        <td><strong>العويقيلة</strong> — حي النخيل</td>
+                        <td>28</td>
+                        <td>الخدمات الإلكترونية</td>
+                        <td><span class="ra-priority low">عادي</span></td>
+                        <td>تحسين الوصول للبوابة الإلكترونية</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- ⑧ Decision Support -->
+              <div class="card rpt-decision-card">
+                <div class="card-header"><div class="card-title">مؤشرات داعمة للقرار</div></div>
+                <div class="card-body rpt-decision-grid">
+                  <div class="rpt-decision-item rpt-dec-1">
+                    <div class="rpt-dec-rank">الأولوية الأولى</div>
+                    <div class="rpt-dec-title">معالجة الطرق والحفريات</div>
+                    <p>أعلى معدل شكاوى مع ارتفاع 18% شهرياً — تدخل فوري مطلوب في عرعر ورفحاء</p>
+                  </div>
+                  <div class="rpt-decision-item rpt-dec-2">
+                    <div class="rpt-dec-rank">الأولوية الثانية</div>
+                    <div class="rpt-dec-title">تحسين إنارة الشوارع</div>
+                    <p>ارتفاع ملحوظ في أحياء عرعر — مخاطرة أمنية تستوجب الاستجابة العاجلة</p>
+                  </div>
+                  <div class="rpt-decision-item rpt-dec-3">
+                    <div class="rpt-dec-rank">الأولوية الثالثة</div>
+                    <div class="rpt-dec-title">رفع كفاءة نظافة الأحياء</div>
+                    <p>شكاوى متكررة في عرعر ورفحاء تستدعي مراجعة جدول الخدمة الميداني</p>
+                  </div>
+                  <div class="rpt-decision-item rpt-dec-general">
+                    <div class="rpt-dec-rank">مؤشر عام</div>
+                    <div class="rpt-dec-title">تحسن محدود في الرضا</div>
+                    <p>نتائج إيجابية تدريجية — تتطلب متابعة شهرية منتظمة ومستمرة</p>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </main>
 

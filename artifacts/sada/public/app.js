@@ -191,7 +191,7 @@ function navigateTo(screen) {
   if (screen === 'trends')      renderTrendsScreen();
   if (screen === 'topics')      renderTopicsScreen();
   if (screen === 'alerts')      renderAlertsScreen();
-  if (screen === 'report')      { /* static */ }
+  if (screen === 'report')      { initReportScreen(); }
   if (screen === 'permissions') renderPermissionsChips();
   document.getElementById('page-admin')?.querySelector('.main-area')?.scrollTo({ top:0 });
 }
@@ -618,3 +618,194 @@ window.showToast=function(msg){
   if(toastTimer) clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
 };
+
+/* ===== MANAGEMENT REPORT ===== */
+let rptChartsInit=false;
+let rptBarInst=null, rptDonutInst=null, rptLineInst=null;
+
+function setRptDate(){
+  const el=document.getElementById('rptDate');
+  if(!el) return;
+  const d=new Date();
+  const opts={year:'numeric',month:'long',day:'numeric'};
+  el.textContent=d.toLocaleDateString('ar-SA',opts);
+}
+
+function initReportCharts(){
+  if(rptChartsInit) return;
+  rptChartsInit=true;
+
+  const fontFamily="'IBM Plex Sans Arabic','Tajawal',sans-serif";
+  const green='#004D40', greenLight='#00695C', marigold='#ECC94B', red='#C53030';
+  const gridColor='rgba(0,0,0,.06)';
+
+  /* Bar Chart — Top Topics */
+  const barCtx=document.getElementById('rptBarChart');
+  if(barCtx){
+    barCtx.parentNode.style.height='220px';
+    rptBarInst=new Chart(barCtx,{
+      type:'bar',
+      data:{
+        labels:['حالة الطرق','إنارة الشوارع','نظافة الأحياء','الحدائق','الخدمات الإلكترونية'],
+        datasets:[{
+          label:'عدد الشكاوى',
+          data:[245,198,187,134,87],
+          backgroundColor:[green,greenLight,'#26A69A','#4DB6AC','#80CBC4'],
+          borderRadius:6,borderSkipped:false
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{display:false},tooltip:{rtl:true,bodyFont:{family:fontFamily},titleFont:{family:fontFamily}}},
+        scales:{
+          x:{grid:{display:false},ticks:{font:{family:fontFamily,size:11},color:'#718096'}},
+          y:{grid:{color:gridColor},ticks:{font:{family:fontFamily,size:11},color:'#718096'},beginAtZero:true}
+        }
+      }
+    });
+  }
+
+  /* Donut Chart — Sentiment */
+  const donutCtx=document.getElementById('rptDonutChart');
+  if(donutCtx){
+    donutCtx.parentNode.style.height='220px';
+    rptDonutInst=new Chart(donutCtx,{
+      type:'doughnut',
+      data:{
+        labels:['إيجابية','محايدة','سلبية'],
+        datasets:[{data:[42,27,31],backgroundColor:[green,marigold,red],borderWidth:0,hoverOffset:6}]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,cutout:'68%',
+        plugins:{
+          legend:{position:'bottom',labels:{font:{family:fontFamily,size:11},color:'#4A5568',padding:14,boxWidth:12}},
+          tooltip:{rtl:true,bodyFont:{family:fontFamily},titleFont:{family:fontFamily}}
+        }
+      }
+    });
+  }
+
+  /* Line Chart — Monthly Trend */
+  const lineCtx=document.getElementById('rptLineChart');
+  if(lineCtx){
+    lineCtx.parentNode.style.height='220px';
+    rptLineInst=new Chart(lineCtx,{
+      type:'line',
+      data:{
+        labels:['نوفمبر','ديسمبر','يناير','فبراير','مارس','أبريل','مايو'],
+        datasets:[
+          {label:'إيجابية',data:[320,290,355,310,380,415,420],borderColor:green,backgroundColor:'rgba(0,77,64,.07)',fill:true,tension:.4,pointRadius:3,borderWidth:2},
+          {label:'سلبية',data:[280,310,265,295,250,240,230],borderColor:red,backgroundColor:'rgba(197,48,48,.06)',fill:true,tension:.4,pointRadius:3,borderWidth:2}
+        ]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{position:'bottom',labels:{font:{family:fontFamily,size:11},color:'#4A5568',padding:12,boxWidth:12}},tooltip:{rtl:true,bodyFont:{family:fontFamily},titleFont:{family:fontFamily}}},
+        scales:{
+          x:{grid:{display:false},ticks:{font:{family:fontFamily,size:10},color:'#718096'}},
+          y:{grid:{color:gridColor},ticks:{font:{family:fontFamily,size:10},color:'#718096'},beginAtZero:false}
+        }
+      }
+    });
+  }
+}
+
+function initReportScreen(){
+  setRptDate();
+  initReportCharts();
+}
+
+/* ===== PDF EXPORT ===== */
+window.exportReportPDF=function(){
+  const el=document.getElementById('management-report-export');
+  if(!el){ showToast('تعذّر العثور على محتوى التقرير'); return; }
+  if(typeof html2pdf==='undefined'){ window.print(); return; }
+  showToast('جاري إنشاء ملف PDF...');
+  const opt={
+    margin:[10,10,10,10],
+    filename:'sada-management-report-may-2026.pdf',
+    image:{type:'jpeg',quality:.95},
+    html2canvas:{scale:2,useCORS:true,logging:false,scrollY:0},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+    pagebreak:{mode:['avoid-all','css','legacy']}
+  };
+  html2pdf().set(opt).from(el).save().catch(()=>{ window.print(); });
+};
+
+/* ===== EXCEL EXPORT ===== */
+window.exportReportExcel=function(){
+  if(typeof XLSX==='undefined'){
+    exportReportCSV();
+    return;
+  }
+  showToast('جاري إنشاء ملف Excel...');
+  const wb=XLSX.utils.book_new();
+
+  /* Sheet 1 — KPIs */
+  const kpiData=[
+    ['المؤشر','القيمة','الملاحظة'],
+    ['إجمالي الشكاوى','1,247','ارتفاع 8% عن الشهر الماضي'],
+    ['المشاعر الإيجابية','42%','تحسن +5%'],
+    ['المشاعر السلبية','31%','انخفاض -3%'],
+    ['الشكاوى الحرجة','38','ارتفاع +4'],
+    ['متوسط وقت الاستجابة','2.3 يوم','تحسن -0.4']
+  ];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(kpiData),'المؤشرات التنفيذية');
+
+  /* Sheet 2 — Top Issues */
+  const issueData=[
+    ['الترتيب','الموضوع','عدد الشكاوى','التغيير','أعلى منطقة متأثرة'],
+    [1,'حالة الطرق والحفريات',245,'+18%','عرعر — حي الأمير سلطان'],
+    [2,'إنارة الشوارع',198,'+12%','عرعر — حي الروضة'],
+    [3,'نظافة الأحياء',187,'مستقر','عرعر ورفحاء'],
+    [4,'الحدائق والمنتزهات',134,'-5%','طريف — حي الفيصلية'],
+    [5,'الخدمات الإلكترونية',87,'+7%','العويقيلة — حي النخيل']
+  ];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(issueData),'أبرز الموضوعات');
+
+  /* Sheet 3 — Actions */
+  const actionData=[
+    ['الأولوية','الموضوع','الإجراء','الأثر المتوقع'],
+    ['عاجل','حالة الطرق','تشكيل فريق طوارئ لمواقع الطرق المتكررة','تقليل شكاوى الطرق بنسبة 40%'],
+    ['متوسط','إنارة الشوارع','جدولة صيانة شاملة لأعمدة الإنارة','تحسين رضا السكان في الأحياء المتأثرة'],
+    ['عادي','نظافة الأحياء','تعزيز جدول مرور شاحنات النظافة','انخفاض تراكم الشكاوى في الأحياء المستهدفة']
+  ];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(actionData),'الإجراءات الموصى بها');
+
+  /* Sheet 4 — District Analysis */
+  const districtData=[
+    ['المدينة','الحي','عدد الشكاوى','أعلى موضوع','مستوى الخطورة','الإجراء المقترح'],
+    ['عرعر','حي الأمير سلطان',87,'إنارة الشوارع','حرج','إصلاح عاجل لأعمدة الإنارة'],
+    ['عرعر','حي الروضة',62,'نظافة الأحياء','متوسط','تكثيف جولات النظافة'],
+    ['رفحاء','حي الجامعة',54,'حالة الطرق','حرج','رصف الطريق الرئيسي'],
+    ['طريف','حي الفيصلية',41,'الحدائق والمنتزهات','عادي','صيانة أجهزة الحدائق'],
+    ['العويقيلة','حي النخيل',28,'الخدمات الإلكترونية','عادي','تحسين الوصول للبوابة الإلكترونية']
+  ];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(districtData),'تحليل المناطق');
+
+  XLSX.writeFile(wb,'sada-management-report-may-2026.xlsx');
+};
+
+function exportReportCSV(){
+  showToast('جاري تصدير البيانات...');
+  const rows=[
+    ['نوع البيانات','المؤشر','القيمة','الملاحظة'],
+    ['KPI','إجمالي الشكاوى','1247','ارتفاع 8%'],
+    ['KPI','المشاعر الإيجابية','42%','تحسن 5%'],
+    ['KPI','المشاعر السلبية','31%','انخفاض 3%'],
+    ['KPI','الشكاوى الحرجة','38','ارتفاع 4'],
+    ['KPI','متوسط وقت الاستجابة','2.3 يوم','تحسن 0.4'],
+    ['موضوع','حالة الطرق والحفريات','245','ارتفاع 18%'],
+    ['موضوع','إنارة الشوارع','198','ارتفاع 12%'],
+    ['موضوع','نظافة الأحياء','187','مستقر'],
+    ['موضوع','الحدائق والمنتزهات','134','انخفاض 5%'],
+    ['موضوع','الخدمات الإلكترونية','87','ارتفاع 7%']
+  ];
+  const csv='\uFEFF'+rows.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download='sada-management-report-may-2026.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
