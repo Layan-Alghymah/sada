@@ -647,6 +647,15 @@
             </a>
           </nav>
           <div class="sidebar-footer">
+            <a class="nav-item settings-nav-item" href="#" data-screen="settings">
+              <span class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+              </span>
+              <span>الإعدادات</span>
+            </a>
             <div class="sidebar-user">
               <div class="sf-avatar">م.أ</div>
               <div class="sf-info">
@@ -1679,6 +1688,21 @@
               </div>
             </div>
           </main>
+          <!-- ===== SETTINGS SCREEN ===== -->
+          <main class="screen" id="screen-settings">
+            <div class="settings-root">
+              <button class="settings-back-btn" onclick="navigateTo('dashboard')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><polyline points="15 18 9 12 15 6"/></svg>
+                <span>العودة للوحة التحكم</span>
+              </button>
+              <div class="settings-section">
+                <h2 class="settings-section-title">الصلاحيات والتصفية</h2>
+                <div id="settings-content"></div>
+              </div>
+            </div>
+          </main>
+          <!-- end screen-settings -->
+
         </div>
         <!-- end main-area -->
       </div>
@@ -2036,7 +2060,7 @@ const screenTitles = {
   dashboard:'لوحة التحكم', import:'استيراد الشكاوى', analyze:'تحليل المشاعر',
   trends:'الاتجاهات الزمنية', topics:'المواضيع المتكررة', alerts:'التنبيهات',
   report:'تقرير الإدارة', inbox:'سجل الشكاوى', detail:'تفاصيل شكوى',
-  requests:'إدارة الطلبات والمعاملات'
+  requests:'إدارة الطلبات والمعاملات', settings:'الإعدادات'
 };
 
 window.toggleSidebar = function() {
@@ -2059,6 +2083,7 @@ function navigateTo(screen) {
   if (screen === 'alerts')      renderAlertsScreen();
   if (screen === 'report')      { initReportScreen(); }
   if (screen === 'requests')    renderRequestsScreen();
+  if (screen === 'settings')    renderSettingsScreen();
   document.getElementById('page-admin')?.querySelector('.main-area')?.scrollTo({ top:0 });
 }
 
@@ -3317,6 +3342,298 @@ function renderRequestsScreen() {
   `).join('');
 }
 window.renderRequestsScreen = renderRequestsScreen;
+
+/* ===== SETTINGS MODULE ===== */
+const SETTINGS = {
+  roles: [
+    { id: 'admin', title: 'مدير النظام', cls: 'role-admin',
+      iconSvg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+      permissions: [
+        { text: 'عرض جميع الشكاوى', enabled: true },
+        { text: 'تعديل وإغلاق الشكاوى', enabled: true },
+        { text: 'إدارة المستخدمين', enabled: true },
+        { text: 'تصدير التقارير', enabled: true },
+        { text: 'ضبط الإعدادات', enabled: true },
+      ]
+    },
+    { id: 'analyst', title: 'محلل بيانات', cls: 'role-analyst',
+      iconSvg: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+      permissions: [
+        { text: 'عرض جميع الشكاوى', enabled: true },
+        { text: 'تحليل المشاعر', enabled: true },
+        { text: 'عرض التقارير', enabled: true },
+        { text: 'تصدير البيانات', enabled: true },
+        { text: 'لا يمكن التعديل', enabled: false },
+      ]
+    },
+    { id: 'supervisor', title: 'مشرف قسم', cls: 'role-supervisor',
+      iconSvg: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+      permissions: [
+        { text: 'عرض شكاوى قسمه', enabled: true },
+        { text: 'تحديث حالة الشكوى', enabled: true },
+        { text: 'إضافة ملاحظات', enabled: true },
+        { text: 'عرض تقارير القسم', enabled: true },
+        { text: 'لا يمكن الحذف', enabled: false },
+      ]
+    },
+  ],
+  users: [
+    { name: 'محمد الأحمدي',  email: 'admin@sada.gov.sa',        role: 'admin',      city: 'عرعر',        active: true  },
+    { name: 'سارة العتيبي',  email: 's.otaibi@sada.gov.sa',     role: 'analyst',    city: 'جميع المدن',  active: true  },
+    { name: 'فهد الشمري',    email: 'f.shammari@sada.gov.sa',   role: 'supervisor', city: 'رفحاء',       active: true  },
+    { name: 'نورة الحربي',   email: 'n.harbi@sada.gov.sa',      role: 'supervisor', city: 'طريف',        active: false },
+  ],
+  editingRole: null,
+  tempPerms: null,
+  editingUser: null,
+  addingUser: false,
+};
+
+const ROLE_LABELS = { admin: 'مدير النظام', analyst: 'محلل بيانات', supervisor: 'مشرف قسم' };
+const ROLE_BADGE_CLS = { admin: 'badge-admin', analyst: 'badge-analyst', supervisor: 'badge-supervisor' };
+
+function renderSettingsScreen() {
+  const el = document.getElementById('settings-content');
+  if (!el) return;
+  el.innerHTML = buildRoleSection() + '<div id="settings-users-section">' + buildUsersSection() + '</div>';
+}
+
+/* ---- Role cards ---- */
+function buildRoleSection() {
+  return `
+    <h3 class="settings-sub-title">أدوار المستخدمين</h3>
+    <div class="role-cards">
+      ${SETTINGS.roles.map(r => buildRoleCard(r)).join('')}
+    </div>`;
+}
+
+function buildRoleCard(role) {
+  const editing = SETTINGS.editingRole === role.id;
+  const perms   = editing ? SETTINGS.tempPerms : role.permissions;
+  const trashSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>`;
+
+  const permItems = perms.map((p, i) => editing ? `
+    <div class="perm-edit-item">
+      <label class="perm-toggle-label">
+        <input type="checkbox" class="perm-cb" ${p.enabled ? 'checked' : ''}
+          onchange="setTempPerm('${role.id}',${i},this.checked)">
+        <span class="${p.enabled ? 'perm-check' : 'perm-deny'}">${p.enabled ? '✓' : '✗'}</span>
+        ${p.text}
+      </label>
+      <button class="perm-delete-btn" onclick="deleteTempPerm('${role.id}',${i})" title="حذف">${trashSvg}</button>
+    </div>` : `
+    <li><span class="${p.enabled ? 'perm-check' : 'perm-deny'}">${p.enabled ? '✓' : '✗'}</span> ${p.text}</li>`
+  ).join('');
+
+  const body = editing ? `
+    <div class="perm-edit-list">${permItems}</div>
+    <div class="perm-add-row">
+      <input type="text" id="newPerm-${role.id}" class="perm-add-input" placeholder="نص الصلاحية الجديدة...">
+      <button class="btn btn-secondary btn-xs" onclick="addTempPerm('${role.id}')">+ إضافة صلاحية</button>
+    </div>
+    <div class="role-card-footer">
+      <button class="btn btn-primary btn-xs" onclick="saveRole('${role.id}')">حفظ</button>
+      <button class="btn btn-outline btn-xs" onclick="cancelRole('${role.id}')">إلغاء</button>
+    </div>` : `
+    <ul class="perm-list">${permItems}</ul>
+    <div class="role-card-footer">
+      <button class="btn btn-outline btn-xs" onclick="startEditRole('${role.id}')">تعديل</button>
+    </div>`;
+
+  return `
+    <div class="role-card ${role.cls}${editing ? ' is-editing' : ''}" id="role-card-${role.id}">
+      <div class="role-card-header">
+        <span class="role-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">${role.iconSvg}</svg>
+        </span>
+        <span class="role-card-title">${role.title}</span>
+      </div>
+      ${body}
+    </div>`;
+}
+
+function startEditRole(id) {
+  const role = SETTINGS.roles.find(r => r.id === id);
+  SETTINGS.editingRole = id;
+  SETTINGS.tempPerms   = role.permissions.map(p => ({ ...p }));
+  refreshRoleCard(id);
+}
+function cancelRole(id) {
+  SETTINGS.editingRole = null;
+  SETTINGS.tempPerms   = null;
+  refreshRoleCard(id);
+}
+function saveRole(id) {
+  const role = SETTINGS.roles.find(r => r.id === id);
+  role.permissions     = SETTINGS.tempPerms.map(p => ({ ...p }));
+  SETTINGS.editingRole = null;
+  SETTINGS.tempPerms   = null;
+  refreshRoleCard(id);
+  showToast('تم حفظ صلاحيات ' + role.title + ' بنجاح ✓');
+}
+function setTempPerm(id, idx, val) {
+  if (SETTINGS.editingRole !== id) return;
+  SETTINGS.tempPerms[idx].enabled = val;
+  /* update only the indicator span without full re-render to keep checkbox state */
+  const item = document.querySelectorAll(`#role-card-${id} .perm-edit-item`)[idx];
+  if (item) {
+    const span = item.querySelector('.perm-check, .perm-deny');
+    if (span) { span.textContent = val ? '✓' : '✗'; span.className = val ? 'perm-check' : 'perm-deny'; }
+  }
+}
+function deleteTempPerm(id, idx) {
+  if (SETTINGS.editingRole !== id) return;
+  SETTINGS.tempPerms.splice(idx, 1);
+  refreshRoleCard(id);
+  /* restore focus to add-input after re-render */
+  document.getElementById('newPerm-' + id)?.focus();
+}
+function addTempPerm(id) {
+  const inp = document.getElementById('newPerm-' + id);
+  const text = inp ? inp.value.trim() : '';
+  if (!text) { inp && inp.focus(); return; }
+  SETTINGS.tempPerms.push({ text, enabled: true });
+  refreshRoleCard(id);
+  document.getElementById('newPerm-' + id)?.focus();
+}
+function refreshRoleCard(id) {
+  const role = SETTINGS.roles.find(r => r.id === id);
+  const card = document.getElementById('role-card-' + id);
+  if (!card) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = buildRoleCard(role);
+  card.replaceWith(tmp.firstElementChild);
+}
+
+/* ---- Users table ---- */
+function buildUsersSection() {
+  const rows = SETTINGS.users.map((u, i) => buildUserRow(u, i)).join('');
+  const addRow = SETTINGS.addingUser ? buildAddUserRow() : '';
+  return `
+    <h3 class="settings-sub-title" style="margin-top:32px">مستخدمو النظام</h3>
+    <div class="settings-users-toolbar">
+      ${SETTINGS.addingUser ? '' : `<button class="btn btn-primary btn-xs" onclick="startAddUser()">+ إضافة مستخدم</button>`}
+    </div>
+    <div class="table-wrap" style="margin-top:10px">
+      <table class="data-table settings-users-table">
+        <thead><tr>
+          <th>الاسم</th><th>البريد الإلكتروني</th><th>الدور</th><th>المدينة</th><th>الحالة</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${addRow}
+          ${rows}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function buildUserRow(u, i) {
+  const editing = SETTINGS.editingUser === i;
+  const roleSel = `<select class="inline-select" id="uRole-${i}">
+    ${Object.entries(ROLE_LABELS).map(([k,v]) => `<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}
+  </select>`;
+  const statusSel = `<select class="inline-select" id="uStatus-${i}">
+    <option value="1" ${u.active?'selected':''}>نشط</option>
+    <option value="0" ${!u.active?'selected':''}>معلق</option>
+  </select>`;
+
+  if (editing) return `
+    <tr class="user-row-editing">
+      <td><strong>${u.name}</strong></td>
+      <td class="ltr-text">${u.email}</td>
+      <td>${roleSel}</td>
+      <td>${u.city}</td>
+      <td>${statusSel}</td>
+      <td class="user-row-actions">
+        <button class="btn btn-primary btn-xs" onclick="saveUser(${i})">حفظ</button>
+        <button class="btn btn-outline btn-xs" onclick="cancelUser()">إلغاء</button>
+      </td>
+    </tr>`;
+
+  return `
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td class="ltr-text">${u.email}</td>
+      <td><span class="role-badge ${ROLE_BADGE_CLS[u.role]}">${ROLE_LABELS[u.role]}</span></td>
+      <td>${u.city}</td>
+      <td><span class="status-badge-pill ${u.active ? 'active' : 'suspended'}">${u.active ? 'نشط' : 'معلق'}</span></td>
+      <td class="user-row-actions">
+        <button class="btn btn-outline btn-xs" onclick="startEditUser(${i})">تعديل</button>
+      </td>
+    </tr>`;
+}
+
+function buildAddUserRow() {
+  const roleSel = `<select class="inline-select" id="newURole">
+    ${Object.entries(ROLE_LABELS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}
+  </select>`;
+  return `
+    <tr class="user-row-editing">
+      <td><input type="text" class="inline-input" id="newUName" placeholder="الاسم"></td>
+      <td><input type="text" class="inline-input ltr-text" id="newUEmail" placeholder="البريد الإلكتروني" dir="ltr"></td>
+      <td>${roleSel}</td>
+      <td><input type="text" class="inline-input" id="newUCity" placeholder="المدينة"></td>
+      <td><select class="inline-select" id="newUStatus">
+        <option value="1">نشط</option><option value="0">معلق</option>
+      </select></td>
+      <td class="user-row-actions">
+        <button class="btn btn-primary btn-xs" onclick="commitAddUser()">حفظ</button>
+        <button class="btn btn-outline btn-xs" onclick="cancelAddUser()">إلغاء</button>
+      </td>
+    </tr>`;
+}
+
+function startEditUser(i) {
+  SETTINGS.editingUser = i;
+  refreshUsersSection();
+}
+function cancelUser() {
+  SETTINGS.editingUser = null;
+  refreshUsersSection();
+}
+function saveUser(i) {
+  const u = SETTINGS.users[i];
+  const roleSel    = document.getElementById('uRole-' + i);
+  const statusSel  = document.getElementById('uStatus-' + i);
+  if (roleSel)   u.role   = roleSel.value;
+  if (statusSel) u.active = statusSel.value === '1';
+  SETTINGS.editingUser = null;
+  refreshUsersSection();
+  showToast('تم تحديث بيانات ' + u.name + ' بنجاح ✓');
+}
+function startAddUser() {
+  SETTINGS.addingUser  = true;
+  SETTINGS.editingUser = null;
+  refreshUsersSection();
+  document.getElementById('newUName')?.focus();
+}
+function cancelAddUser() {
+  SETTINGS.addingUser = false;
+  refreshUsersSection();
+}
+function commitAddUser() {
+  const name   = (document.getElementById('newUName')?.value   || '').trim();
+  const email  = (document.getElementById('newUEmail')?.value  || '').trim();
+  const city   = (document.getElementById('newUCity')?.value   || '').trim();
+  const role   = document.getElementById('newURole')?.value    || 'analyst';
+  const active = (document.getElementById('newUStatus')?.value || '1') === '1';
+  if (!name)  { document.getElementById('newUName')?.focus();  showToast('يرجى إدخال الاسم'); return; }
+  if (!email) { document.getElementById('newUEmail')?.focus(); showToast('يرجى إدخال البريد الإلكتروني'); return; }
+  SETTINGS.users.push({ name, email, role, city: city || '—', active });
+  SETTINGS.addingUser = false;
+  refreshUsersSection();
+  showToast('تمت إضافة المستخدم ' + name + ' بنجاح ✓');
+}
+function refreshUsersSection() {
+  const el = document.getElementById('settings-users-section');
+  if (!el) return;
+  el.innerHTML = buildUsersSection();
+}
+window.renderSettingsScreen = renderSettingsScreen;
+window.startEditRole  = startEditRole; window.cancelRole  = cancelRole;  window.saveRole     = saveRole;
+window.setTempPerm    = setTempPerm;   window.deleteTempPerm = deleteTempPerm; window.addTempPerm = addTempPerm;
+window.startEditUser  = startEditUser; window.cancelUser  = cancelUser;  window.saveUser     = saveUser;
+window.startAddUser   = startAddUser;  window.cancelAddUser = cancelAddUser; window.commitAddUser = commitAddUser;
 
 </script>
 <script type="module">
